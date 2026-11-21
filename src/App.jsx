@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { S } from './i18n.js';
 import { SCENARIOS } from './content.js';
 import { getToken, getStatus, joinParticipant, saveProfile, saveResponse, completeParticipant, store, isDemo } from './api.js';
-import { Landing, Context, Profile, How, Results, Debrief, Message } from './components/Pages.jsx';
+import { Landing, Cases, Briefing, Profile, Results, Debrief, Message } from './components/Pages.jsx';
 import Simulation from './components/Simulation.jsx';
 import Dashboard from './components/Dashboard.jsx';
 
@@ -47,6 +47,7 @@ export default function App() {
   const [idx, setIdx] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [completed, setCompleted] = useState(false);
   const token = useRef(null);
 
   useEffect(() => {
@@ -66,17 +67,17 @@ export default function App() {
       token.current = getToken();
       try {
         const st = await getStatus(token.current);
-        if (st.completed) return setStep('done');
+        if (st.completed) { setCompleted(true); return setStep('landing'); }
         if (st.exists) {
           const pr = loadProgress();
           const j = await joinParticipant(token.current, lang);
-          if (j.completed) return setStep('done');
+          if (j.completed) { setCompleted(true); return setStep('landing'); }
           setCondition(j.condition);
           if (pr && pr.step && pr.step !== 'landing') {
             setProfile(pr.profile || {});
             setAnswers(pr.answers || []);
             setIdx(pr.idx || 0);
-            return setStep(pr.step);
+            return setStep(pr.step === 'context' ? 'profile' : pr.step === 'how' ? 'briefing' : pr.step);
           }
         } else if (st.open === false) {
           return setStep('closed');
@@ -106,9 +107,9 @@ export default function App() {
     try {
       const j = await joinParticipant(token.current, lang);
       if (j.closed) return setStep('closed');
-      if (j.completed) return setStep('done');
+      if (j.completed) { setCompleted(true); return setStep('landing'); }
       setCondition(j.condition);
-      go('context');
+      go('profile');
     } catch {
       setError(true);
     } finally {
@@ -133,7 +134,7 @@ export default function App() {
       knew_military: profile.knew_military,
       lang,
     });
-    go('how');
+    go('briefing');
   };
 
   const onAnswer = (a) => {
@@ -168,16 +169,16 @@ export default function App() {
         body = <main className="page landing"><p className="muted">{s.loading}</p></main>;
         break;
       case 'landing':
-        body = <Landing s={s} onStart={start} onResults={openDash} busy={busy} error={error} />;
-        break;
-      case 'context':
-        body = <Context s={s} lang={lang} value={profile} onChange={patchProfile} onNext={() => go('profile')} />;
+        body = <Landing s={s} onStart={start} onResults={openDash} onCases={() => setStep('cases')} busy={busy} error={error} completed={completed} />;
         break;
       case 'profile':
         body = <Profile s={s} lang={lang} value={profile} onChange={patchProfile} onNext={submitProfile} />;
         break;
-      case 'how':
-        body = <How s={s} onNext={() => go('sim', { idx: 0, answers: [] })} />;
+      case 'briefing':
+        body = <Briefing s={s} onNext={() => go('sim', { idx: 0, answers: [] })} />;
+        break;
+      case 'cases':
+        body = <Cases s={s} lang={lang} onBack={() => setStep('landing')} />;
         break;
       case 'sim':
         body = <Simulation condition={condition} lang={lang} s={s} idx={idx} onAnswer={onAnswer} />;
@@ -186,7 +187,7 @@ export default function App() {
         body = <Results s={s} lang={lang} answers={answers} hasAI={answers.some((a) => a.aiShown)} onNext={() => go('debrief')} />;
         break;
       case 'debrief':
-        body = <Debrief s={s} onResults={openDash} onHome={() => { setStep('done'); }} />;
+        body = <Debrief s={s} onResults={openDash} onHome={() => { setCompleted(true); setStep('landing'); window.scrollTo(0, 0); }} />;
         break;
       case 'done':
         body = <Message title={s.done.title} text={s.done.text} onResults={openDash} resultsLabel={s.landing.results} />;

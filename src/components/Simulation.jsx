@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CONDITIONS, SCENARIOS, TIME_LIMIT_MS, getScenarioCondition, L } from '../content.js';
+import { STORY } from '../story.js';
 import { fmtClock, fmtOffset } from '../lib.js';
 import Scene from './Scene.jsx';
 import { Icon, DECISION_COLOR } from './Pages.jsx';
@@ -13,6 +14,8 @@ function Scenario({ sc, idx, total, scenarioCondition, cfg, lang, s, onDone }) {
   const startRef = useRef(performance.now());
   const rtRef = useRef(null);
   const doneRef = useRef(false);
+  const [result, setResult] = useState(null);
+  const st = STORY[sc.id];
 
   const finish = (decision, timedOut, conf) => {
     if (doneRef.current) return;
@@ -20,7 +23,7 @@ function Scenario({ sc, idx, total, scenarioCondition, cfg, lang, s, onDone }) {
     const rt = rtRef.current ?? 0;
     const aiShown = cfg.ai;
     const aiRec = aiShown ? sc.ai.rec : null;
-    onDone({
+    const ans = {
       scenarioId: sc.id,
       position: idx,
       condition: scenarioCondition,
@@ -34,7 +37,14 @@ function Scenario({ sc, idx, total, scenarioCondition, cfg, lang, s, onDone }) {
       followed: aiShown && !timedOut && decision === sc.ai.rec,
       truth: sc.truth,
       evidenceSeen: sc.evidence.map((e, i) => ({ i, tone: e.tone, at: e.at })).filter((e) => e.at <= rt),
-    });
+    };
+    setResult(ans);
+    setPhase('consequence');
+  };
+
+  const next = () => {
+    setPhase('transition');
+    setTimeout(() => onDone(result), 800);
   };
 
   useEffect(() => {
@@ -117,11 +127,12 @@ function Scenario({ sc, idx, total, scenarioCondition, cfg, lang, s, onDone }) {
             <div>
               <div className="label">{s.sim.scenario} {idx + 1}/{total} · {s.sim.alert} {String(alertNo).padStart(2, '0')}</div>
               <h2>{L(sc.title, lang)}</h2>
-              <p className="muted small">{L(sc.sub, lang)}</p>
+              <p className="muted small">{L(st.story, lang)}</p>
             </div>
             {cfg.time && (
               <div className={`timer ${remaining < 6000 ? 'urgent' : ''}`} aria-live="off" aria-label={fmtClock(remaining)}>
                 <Icon name="clock" size={18} />
+                <small>{s.sim.timeLabel}</small>
                 <span>{fmtClock(remaining)}</span>
               </div>
             )}
@@ -175,7 +186,7 @@ function Scenario({ sc, idx, total, scenarioCondition, cfg, lang, s, onDone }) {
       </div>
 
       <div className="actions">
-        {phase === 'confidence' ? (
+        {phase === 'consequence' || phase === 'transition' ? null : phase === 'confidence' ? (
           <div className="confirm">
             <p>{s.sim.confQ}</p>
             <div className="scale big">
@@ -197,6 +208,19 @@ function Scenario({ sc, idx, total, scenarioCondition, cfg, lang, s, onDone }) {
           </div>
         )}
       </div>
+      {(phase === 'consequence' || phase === 'transition') && (
+        <div className="overlay">
+          {phase === 'transition' ? (
+            <div className="consequence"><h3>{s.sim.nextAlert}</h3></div>
+          ) : (
+            <div className="consequence panel">
+              <h4 className="label">{s.sim.consequence}</h4>
+              <p>{L(st.cons[result?.decision || 'dismiss'], lang)}</p>
+              <button className="btn primary big" onClick={next}>{s.sim.cont}</button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

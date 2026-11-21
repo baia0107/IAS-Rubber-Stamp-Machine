@@ -28,7 +28,7 @@ export function Icon({ name, size = 22 }) {
 export const DECISION_COLOR = { investigate: 'var(--amber)', dismiss: 'var(--green)' };
 
 /* ───────────── Landing ───────────── */
-export function Landing({ s, onStart, onResults, busy, error }) {
+export function Landing({ s, onStart, onResults, onCases, busy, error, completed }) {
   return (
     <main className="page landing">
       <div className="landing-inner">
@@ -42,12 +42,66 @@ export function Landing({ s, onStart, onResults, busy, error }) {
             <li key={i}><Icon name={['clock', 'investigate', 'check'][i]} size={16} />{t}</li>
           ))}
         </ul>
-        <button className="btn primary big" onClick={onStart} disabled={busy}>
-          {busy ? s.loading : s.landing.cta}
-        </button>
-        {error && <p className="error">{s.errorConn}</p>}
-        <p className="fine">{s.landing.note}</p>
+        {completed ? (
+          <>
+            <button className="btn primary big" disabled>{s.landing.doneCta}</button>
+            <p className="fine">{s.landing.doneText}</p>
+          </>
+        ) : (
+          <>
+            <button className="btn primary big" onClick={onStart} disabled={busy}>
+              {busy ? s.loading : s.landing.cta}
+            </button>
+            {error && <p className="error">{s.errorConn}</p>}
+            <p className="fine">{s.landing.note}</p>
+          </>
+        )}
         <button className="link" onClick={onResults}>{s.landing.results} →</button>
+        <button className="link" onClick={onCases}>{s.landing.cases} →</button>
+      </div>
+    </main>
+  );
+}
+
+export function Briefing({ s, onNext }) {
+  const b = s.brief;
+  return (
+    <main className="page narrow">
+      <div className="eyebrow"><span className="dot" /> {b.tag}</div>
+      <h2 className="h2">{b.title}</h2>
+      {b.paras.map((t, i) => <p key={i} className="muted">{t}</p>)}
+      <h3 className="h3">{b.mission}</h3>
+      <div className="decisions">
+        {['investigate', 'dismiss'].map((k) => (
+          <div key={k} className="decision-card" style={{ '--c': DECISION_COLOR[k] }}>
+            <div className="ic"><Icon name={k} size={26} /></div>
+            <div><strong>{s.how[k]}</strong><p>{s.how[k + 'D']}</p></div>
+          </div>
+        ))}
+      </div>
+      <p className="fine">{b.fiction}</p>
+      <button className="btn primary big" onClick={onNext}>{b.cta}</button>
+    </main>
+  );
+}
+
+export function Cases({ s, lang, onBack }) {
+  return (
+    <main className="page narrow">
+      <button className="link back" onClick={onBack}>← {s.cases.back}</button>
+      <h2 className="h2">{s.cases.title}</h2>
+      <p className="muted">{s.cases.intro}</p>
+      <div className="cards">
+        {CASES.map((c) => (
+          <a key={c.id} className="case" href={c.url} target="_blank" rel="noopener noreferrer">
+            <div className="case-img">{c.image ? <img src={c.image} alt="" loading="lazy" /> : <CaseArt kind={c.art} />}</div>
+            <div className="case-body">
+              <h3>{L(c.title, lang)}</h3>
+              <p>{L(c.text, lang)}</p>
+              <span className="case-src">{c.source} · {s.ctx.read} <Icon name="arrow" size={14} /></span>
+            </div>
+          </a>
+        ))}
       </div>
     </main>
   );
