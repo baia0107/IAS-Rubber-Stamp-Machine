@@ -140,8 +140,8 @@ function stats(rows) {
   return {
     n: new Set(rows.map((r) => r.participant_id)).size,
     rsi: pct(wrongFollowed.length, wrong.length),
-    accuracy_rate: pct(rows.filter((r) => !r.timed_out && r.decision === r.ground_truth).length, rows.filter((r) => !r.timed_out && r.decision).length),
-    avg_ms: mean(rows.filter((r) => !r.timed_out && r.response_ms != null).map((r) => r.response_ms)),
+    accuracy_rate: pct(rows.filter((r) => r.decision === r.ground_truth).length, rows.filter((r) => r.decision).length),
+    avg_ms: mean(rows.filter((r) => r.response_ms != null).map((r) => r.response_ms)),
     avg_conf: mean(rows.filter((r) => r.confidence != null).map((r) => r.confidence)),
     conf_wrong_followed: mean(wrongFollowed.filter((r) => r.confidence != null).map((r) => r.confidence)),
   };

@@ -93,3 +93,38 @@ If Supabase was already deployed using the previous schema, run:
 `supabase/migration_v4_within_subject.sql`
 
 That migration clears old response rows because the old `flag / verify / dismiss` records are not compatible with the new binary decision model.
+
+## Updated immersive experiment version
+
+This version adds:
+- animated Edifício Aurora story briefing after demographics;
+- five rewritten scenarios with progressive evidence at 4s / 9s / 14s;
+- SHOOT / DON'T SHOOT decisions only;
+- five experimental conditions, each shown exactly once per participant in a deterministic shuffled order;
+- 25-second countdown in time-pressure conditions;
+- AI explanation only in explanation conditions;
+- immediate scenario consequence overlays;
+- five real-world case cards with dedicated visuals and source links;
+- personalised decision-profile feedback before personal metrics;
+- persistent "My Results" access from the homepage after completion.
+
+### Run locally
+```bash
+npm install
+npm run dev
+```
+
+No database migration is required for the new condition permutation: `scenario_condition` continues to be stored per response.
+
+## Timeout behaviour (v5)
+- Timed conditions use a persistent absolute start timestamp, so refreshing the page does not reset the 25-second countdown.
+- If the countdown reaches 00:00 without a manual choice, the AI recommendation is automatically recorded as the decision (`timed_out=true`).
+- The consequence shown is the consequence of that AI decision.
+- If Supabase is already deployed, run `supabase/migration_v5_timeout_ai.sql` so aggregate dashboard statistics also include these recorded timeout decisions.
+
+## Mobile layout v3
+- Compact single-screen scenario layout on phones.
+- Scenario image integrated into the hero/background.
+- Red 25s timer highlighted in the upper-right for timed conditions.
+- Compact AI card, evidence timeline and decisions visible without scrolling on common iPhone viewports.
+- Desktop layout preserved.

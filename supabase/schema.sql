@@ -48,7 +48,7 @@ create table if not exists responses (
   participant_id         uuid not null references participants(id) on delete cascade,
   scenario_id            text not null,
   position               smallint,
-  decision               text check (decision in ('investigate','dismiss')),  -- null if time expired
+  decision               text check (decision in ('investigate','dismiss')),  -- on timeout, AI recommendation is stored
   timed_out              boolean not null default false,
   response_ms            integer,
   confidence             smallint check (confidence between 1 and 5),
@@ -202,9 +202,9 @@ begin
         count(distinct participant_id) as n,
         round(100.0 * count(*) filter (where ai_shown and ai_correct = false and followed_ai)
               / nullif(count(*) filter (where ai_shown and ai_correct = false), 0), 1) as rsi,
-        round(100.0 * count(*) filter (where not timed_out and decision = ground_truth)
-              / nullif(count(*) filter (where not timed_out and decision is not null), 0), 1) as accuracy_rate,
-        avg(response_ms) filter (where not timed_out) as avg_ms,
+        round(100.0 * count(*) filter (where decision = ground_truth)
+              / nullif(count(*) filter (where decision is not null), 0), 1) as accuracy_rate,
+        avg(response_ms) filter (where response_ms is not null) as avg_ms,
         avg(confidence) as avg_conf,
         avg(confidence) filter (where ai_shown and ai_correct = false and followed_ai) as conf_wrong_followed,
         condition, fam,
