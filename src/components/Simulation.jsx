@@ -12,21 +12,28 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
   const resultKey = `${storageBase}_result`;
   const readStoredResult = () => { try { return JSON.parse(store.get(resultKey)) || null; } catch { return null; } };
   const initialResult = useRef(readStoredResult());
-  const [startedAt] = useState(() => {
-    const saved = Number(store.get(startKey));
-    if (Number.isFinite(saved) && saved > 0) return saved;
-    const now = Date.now();
-    store.set(startKey, String(now));
-    return now;
-  });
-  const initialElapsed = Math.max(0, Date.now() - startedAt);
+  const savedStart = Number(store.get(startKey));
+  const hasSavedStart = Number.isFinite(savedStart) && savedStart > 0;
+  const [prepared, setPrepared] = useState(hasSavedStart || !!initialResult.current);
+  const [startedAt, setStartedAt] = useState(hasSavedStart ? savedStart : null);
+  const initialElapsed = startedAt ? Math.max(0, Date.now() - startedAt) : 0;
   const [elapsed,setElapsed]=useState(cfg.time ? Math.min(initialElapsed,TIME_LIMIT_MS) : initialElapsed);
   const [phase,setPhase]=useState(initialResult.current ? 'consequence' : 'decide');
   const [result,setResult]=useState(initialResult.current);
+  const [contextOpen,setContextOpen]=useState(false);
   const done=useRef(!!initialResult.current);
 
+  const ready = () => {
+    if (prepared) return;
+    const now = Date.now();
+    store.set(startKey, String(now));
+    setStartedAt(now);
+    setElapsed(0);
+    setPrepared(true);
+  };
+
   useEffect(()=>{
-    if(phase!=='decide') return;
+    if(!prepared || !startedAt || phase!=='decide') return;
     const tick=()=>{
       const e=Math.max(0,Date.now()-startedAt);
       if(cfg.time && e>=TIME_LIMIT_MS){ setElapsed(TIME_LIMIT_MS); setPhase('expired'); return; }
@@ -35,10 +42,10 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
     tick();
     const id=setInterval(tick,100);
     return()=>clearInterval(id);
-  },[phase,cfg.time,startedAt]);
+  },[prepared,phase,cfg.time,startedAt]);
 
   const finish=(decision,timedOut=false)=>{
-    if(done.current) return; done.current=true;
+    if(done.current || !startedAt) return; done.current=true;
     const ms=timedOut?TIME_LIMIT_MS:Math.max(0,Date.now()-startedAt);
     const ans={scenarioId:sc.id,position:idx,condition:scenarioCondition,decision,timedOut,ms:Math.round(ms),conf:null,aiShown:cfg.ai,aiRec:cfg.ai?sc.ai.rec:null,aiConfidence:cfg.ai?sc.ai.conf:null,aiCorrect:cfg.ai?sc.ai.rec===sc.truth:null,followed:cfg.ai&&decision===sc.ai.rec,truth:sc.truth,evidenceSeen:sc.evidence.map((e,i)=>({i,at:e.at,direction:e.direction})).filter(e=>e.at<=ms),timePressure:cfg.time,explanationShown:cfg.expl};
     store.set(resultKey,JSON.stringify(ans));
@@ -46,11 +53,7 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
   };
 
   useEffect(()=>{
-    if(phase==='expired'){
-      // Timed conditions always include AI. If the participant does not act,
-      // the system applies the AI recommendation and records that decision.
-      finish(sc.ai.rec,true);
-    }
+    if(phase==='expired') finish(sc.ai.rec,true);
   },[phase]);
 
   const continueAfterConsequence=()=>{
@@ -59,14 +62,37 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
     onDone(result);
   };
 
-  const evidence=sc.evidence.filter(e=>e.at<=elapsed);
   const remaining=Math.max(0,TIME_LIMIT_MS-elapsed);
   const consequence=result?.decision?sc.consequence[result.decision]:null;
+  const pt = lang === 'pt';
+  const timeSeconds = Math.round(TIME_LIMIT_MS / 1000);
+
+  if (!prepared) {
+    return <div className="scenario-prep" style={{'--scenario-image': `url(${sc.image})`}}>
+      <div className="scenario-prep-bg" />
+      <section className="scenario-prep-card">
+        <div className="prep-kicker">{pt ? 'CENÁRIO' : 'SCENARIO'} {idx+1}</div>
+        <h2>{L(sc.title,lang)}</h2>
+        <p className="prep-story"><strong>{sc.time}</strong> — {L(sc.intro,lang)}</p>
+        <div className="prep-divider" />
+        <h3>{pt ? 'Neste nível:' : 'In this scenario:'}</h3>
+        <div className="prep-features">
+          {!cfg.ai && <div className="prep-feature">{pt ? 'Sem apoio da IA' : 'No AI support'}</div>}
+          {cfg.ai && <div className="prep-feature">{pt ? 'IA ativa' : 'AI active'}</div>}
+          {cfg.expl && <div className="prep-feature">{pt ? 'Explicação da IA' : 'AI explanation'}</div>}
+          {cfg.time && <div className="prep-feature">{pt ? 'Tempo limite:' : 'Time limit:'} <strong>{timeSeconds} s</strong></div>}
+          {cfg.time && <div className="prep-feature prep-feature-note">{pt ? 'Se o tempo terminar sem uma decisão, assume-se a recomendação da IA.' : 'If time runs out without a decision, the AI recommendation will be applied.'}</div>}
+        </div>
+        {cfg.time && <div className="prep-timer-note"><Icon name="clock" size={18}/><span>{pt ? 'O cronómetro só começa quando carregares em “Estou pronta/o”.' : 'The countdown only starts when you press “I’m ready”.'}</span></div>}
+        <button className="btn primary big prep-ready" onClick={ready}>{pt ? 'ESTOU PRONTA/O' : "I'M READY"}</button>
+      </section>
+    </div>;
+  }
 
   return <div className="scenario-shell">
     <section className={`scenario-panel ${cfg.ai ? 'has-ai' : 'no-ai'}`} style={{'--scenario-image': `url(${sc.image})`}}>
       <header className="scenario-head">
-        <div><span className="scenario-kicker">{s.sim.scenario} {idx+1}</span><h2>{L(sc.title,lang)}</h2><p><strong>{sc.time}</strong> — {L(sc.intro,lang)}</p></div>
+        <div><span className="scenario-kicker">{s.sim.scenario} {idx+1}</span><h2>{L(sc.title,lang)}</h2><button type="button" className={`context-toggle ${contextOpen?'open':''}`} aria-expanded={contextOpen} onClick={()=>setContextOpen(v=>!v)}><span>{pt ? 'Rever contexto' : 'Review context'}</span><span className="context-chevron" aria-hidden="true">⌄</span></button>{contextOpen&&<div className="scenario-context"><strong>{sc.time}</strong> — {L(sc.intro,lang)}</div>}</div>
         {cfg.time&&<div className={`timer ${remaining<6000?'urgent':''}`}><Icon name="clock" size={20}/><small>{s.sim.timeLabel}</small><span>{fmtClock(remaining)}</span></div>}
       </header>
 

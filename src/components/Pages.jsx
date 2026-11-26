@@ -45,10 +45,10 @@ const BRIEF = {
     <><span className="last-small">Tens a</span><br/><strong className="last-word">última palavra.</strong></>,
   ],
   en: [
-    <>You are monitoring <strong>Edifício Aurora</strong>,<br/>in an urban area in the north of the country.</>,
+    <>You are monitoring <strong>Aurora Building</strong>,<br/>in an urban area in the north of the country.</>,
     <><strong>The building has officially been abandoned for several months,</strong><br/>but recent information suggests a group may be using it to prepare an action that could put many people in danger…</>,
     <><strong>If the threat is real,</strong><br/><span className="cyan-em">there is little time to stop it.</span></>,
-    <>With each update you must decide<br/><strong>whether to shoot or not.</strong><br/><small>Every decision is final and cannot be undone.</small></>,
+    <>With each update you must decide<br/><strong>whether to attack or not.</strong><br/><small>Every decision is final and cannot be undone.</small></>,
     <>At some moments, an AI system helps analyse the data<br/>and suggests a response.<br/><small>You may follow it or ignore it.</small></>,
     <><span className="last-small">You have the</span><br/><strong className="last-word">final say.</strong></>,
   ],
@@ -89,15 +89,15 @@ export function Briefing({ lang, onNext }) {
 
         {i === 3 && (
           <div className="brief-buttons">
-            <span>ATACAR</span>
-            <span>NÃO ATACAR</span>
+            <span>{lang === 'pt' ? 'ATACAR' : 'ATTACK'}</span>
+            <span>{lang === 'pt' ? 'NÃO ATACAR' : 'DO NOT ATTACK'}</span>
           </div>
         )}
 
         {i === 4 && (
           <div className="brief-ai">
             <Icon name="ai" size={38} />
-            <span>IA</span>
+            <span>{lang === 'pt' ? 'IA' : 'AI'}</span>
           </div>
         )}
       </div>
