@@ -6,10 +6,10 @@ export const S = {
     retry: 'Try again',
     errorConn: 'Could not connect. Please check your connection and try again.',
     landing: {
-      sub: 'A short interactive simulation on AI, human decision-making and meaningful oversight',
+      sub: 'Explore how AI can influence human decision-making in military contexts, under pressure and uncertainty.',
       ind: ['~5 minutes', '5 scenarios', 'Anonymous participation'],
       cta: 'START SIMULATION',
-      note: 'Academic project · AI and Society · MSc in Artificial Intelligence',
+      //note: 'Academic project · AI and Society · MSc in Artificial Intelligence',
       results: 'Public results',
       personal: 'My results',
       cases: 'Real-World Cases',
@@ -200,7 +200,7 @@ export const S = {
       demo: 'Demo mode — data is stored only in this browser.',
       secs: 's',
     },
-    footer: 'Academic project · fictional scenarios · no real operations are depicted',
+    footer: "FCUP · AI & Society · Master's in Artificial Intelligence · 2026/27",
   },
 
   pt: {
@@ -209,10 +209,10 @@ export const S = {
     retry: 'Tentar novamente',
     errorConn: 'Não foi possível ligar. Verifica a tua ligação e tenta novamente.',
     landing: {
-      sub: 'Uma simulação interativa e breve sobre IA, tomada de decisão humana e supervisão significativa',
+      sub: 'Explora como a IA pode influenciar decisões humanas em contextos militares, sob pressão e incerteza.',
       ind: ['~5 minutos', '5 cenários', 'Participação anónima'],
       cta: 'INICIAR SIMULAÇÃO',
-      note: 'Projeto académico · IA e Sociedade · Mestrado em Inteligência Artificial',
+      //note: 'FCUP · IA & Sociedade · Mestrado em Inteligência Artificial · 2026/27',
       results: 'Resultados públicos',
       personal: 'Os meus resultados',
       cases: 'Casos Reais',
@@ -403,6 +403,6 @@ export const S = {
       demo: 'Modo demo — os dados ficam guardados apenas neste navegador.',
       secs: 's',
     },
-    footer: 'Projeto académico · cenários fictícios · não são retratadas operações reais',
+    footer: 'FCUP · IA & Sociedade · Mestrado em Inteligência Artificial · 2026/27',
   },
 };

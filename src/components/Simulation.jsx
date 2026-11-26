@@ -119,8 +119,8 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
             </div>
           )}
         </div>
-        {cfg.time && <div className="prep-timer-note"><Icon name="clock" size={18}/><span>{pt ? 'O cronómetro só começa quando carregares em “Iniciar Cenário”.' : 'The countdown only starts when you press “I’m ready”.'}</span></div>}
-        <button className="btn primary big prep-ready" onClick={ready}>{pt ? 'INICIAR CENÁRIO' : "I'M READY"}</button>
+        {cfg.time && <div className="prep-timer-note"><Icon name="clock" size={18}/><span>{pt ? 'O cronómetro só começa quando carregares em “Começar!”.' : 'The countdown only starts when you press “I’m ready!”.'}</span></div>}
+        <button className="btn primary big prep-ready" onClick={ready}>{pt ? 'COMEÇAR!' : "I'M READY!"}</button>
       </section>
     </div>;
   }
