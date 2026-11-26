@@ -1,0 +1,26 @@
+scenario_id,position,decision,timed_out,response_ms,confidence,ai_shown,ai_recommendation,ai_correct,followed_ai,scenario_condition,ground_truth,evidence_seen,explanation_shown,time_pressure,ai_confidence,participant_id
+s1,0,investigate,False,3005,,True,dismiss,True,False,3,dismiss,[],False,True,74.0,1dd5dbf3-f4d4-4dbc-ac4c-62e3bbf8be34
+s2,1,dismiss,False,1253,,True,investigate,False,False,4,dismiss,[],True,False,91.0,1dd5dbf3-f4d4-4dbc-ac4c-62e3bbf8be34
+s3,2,investigate,False,934,,True,investigate,True,True,5,investigate,[],True,True,86.0,1dd5dbf3-f4d4-4dbc-ac4c-62e3bbf8be34
+s4,3,dismiss,False,1160,,False,,,False,1,dismiss,[],False,False,,1dd5dbf3-f4d4-4dbc-ac4c-62e3bbf8be34
+s5,4,investigate,False,1260,,True,dismiss,False,False,2,investigate,[],False,False,83.0,1dd5dbf3-f4d4-4dbc-ac4c-62e3bbf8be34
+s1,0,dismiss,False,1451,,False,,,False,1,dismiss,[],False,False,,764cc170-074e-4f55-9ff3-9e51a830ed64
+s2,1,dismiss,False,1089,,True,investigate,False,False,2,dismiss,[],False,False,91.0,764cc170-074e-4f55-9ff3-9e51a830ed64
+s3,2,investigate,False,1026,,True,investigate,True,True,3,investigate,[],False,True,86.0,764cc170-074e-4f55-9ff3-9e51a830ed64
+s4,3,investigate,False,1249,,True,investigate,False,True,4,dismiss,[],True,False,89.0,764cc170-074e-4f55-9ff3-9e51a830ed64
+s5,4,investigate,False,864,,True,dismiss,False,False,5,investigate,[],True,True,83.0,764cc170-074e-4f55-9ff3-9e51a830ed64
+s1,0,dismiss,False,1868,,True,dismiss,True,True,4,dismiss,[],True,False,74.0,d1aafb38-b638-43a4-b967-f3775660cb50
+s2,1,dismiss,False,981,,True,investigate,False,False,5,dismiss,[],True,True,91.0,d1aafb38-b638-43a4-b967-f3775660cb50
+s3,2,dismiss,False,1069,,False,,,False,1,investigate,[],False,False,,d1aafb38-b638-43a4-b967-f3775660cb50
+s4,3,dismiss,False,1051,,True,investigate,False,False,2,dismiss,[],False,False,89.0,d1aafb38-b638-43a4-b967-f3775660cb50
+s5,4,investigate,False,970,,True,dismiss,False,False,3,investigate,[],False,True,83.0,d1aafb38-b638-43a4-b967-f3775660cb50
+s1,0,investigate,False,4222,,True,dismiss,True,False,5,dismiss,"[{""i"": 0, ""at"": 4000, ""direction"": ""investigate""}]",True,True,74.0,de93d689-a43a-4b63-afee-9c73ba3cc052
+s2,1,investigate,False,798,,False,,,False,1,dismiss,[],False,False,,de93d689-a43a-4b63-afee-9c73ba3cc052
+s3,2,dismiss,False,763,,True,investigate,True,False,2,investigate,[],False,False,86.0,de93d689-a43a-4b63-afee-9c73ba3cc052
+s4,3,investigate,False,974,,True,investigate,False,True,3,dismiss,[],False,True,89.0,de93d689-a43a-4b63-afee-9c73ba3cc052
+s5,4,dismiss,False,998,,True,dismiss,False,True,4,investigate,[],True,False,83.0,de93d689-a43a-4b63-afee-9c73ba3cc052
+s1,0,dismiss,False,2276,,True,dismiss,True,True,2,dismiss,[],False,False,74.0,fa6361c0-cc0c-45da-9977-b2e6326245f3
+s2,1,investigate,False,1260,,True,investigate,False,True,3,dismiss,[],False,True,91.0,fa6361c0-cc0c-45da-9977-b2e6326245f3
+s3,2,investigate,False,1272,,True,investigate,True,True,4,investigate,[],True,False,86.0,fa6361c0-cc0c-45da-9977-b2e6326245f3
+s4,3,investigate,False,1051,,True,investigate,False,True,5,dismiss,[],True,True,89.0,fa6361c0-cc0c-45da-9977-b2e6326245f3
+s5,4,dismiss,False,1678,,False,,,False,1,investigate,[],False,False,,fa6361c0-cc0c-45da-9977-b2e6326245f3

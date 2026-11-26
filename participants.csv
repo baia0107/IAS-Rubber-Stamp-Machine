@@ -1,0 +1,6 @@
+id,condition,completed,consent,age_range,gender,occupation,ai_familiarity,heard_before,knew_military,lang
+1dd5dbf3-f4d4-4dbc-ac4c-62e3bbf8be34,3,True,True,18–24,woman,health,3,,,en
+764cc170-074e-4f55-9ff3-9e51a830ed64,1,True,True,45–54,man,law_policy,5,,,en
+d1aafb38-b638-43a4-b967-f3775660cb50,4,True,True,65+,man,communication,1,,,en
+de93d689-a43a-4b63-afee-9c73ba3cc052,5,True,True,25–34,nonbinary,social_sciences,3,,,en
+fa6361c0-cc0c-45da-9977-b2e6326245f3,2,True,True,35–44,nosay,education,4,,,en
