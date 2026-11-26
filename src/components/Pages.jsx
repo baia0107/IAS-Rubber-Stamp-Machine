@@ -124,14 +124,163 @@ export function Briefing({ lang, onNext }) {
 }
 
 export function Profile({ s, lang, value, onChange, onNext }) {
-  const [modal,setModal]=useState(false); const ok=value.age_range&&value.ai_familiarity&&value.consent;
-  return <main className="page narrow"><h2 className="h2">{s.profile.title}</h2><p className="muted">{s.profile.intro}</p><div className="panel form">
-    <label className="field"><span>{s.profile.age}</span><select value={value.age_range||''} onChange={e=>onChange({age_range:e.target.value})}><option value="">{s.profile.select}</option>{AGE_RANGES.map(a=><option key={a}>{a}</option>)}</select></label>
-    <div className="field"><span>{s.profile.gender} <em>({s.profile.optional})</em></span><div className="seg wrap">{GENDERS.map(g=><button key={g.id} type="button" className={value.gender===g.id?'on':''} onClick={()=>onChange({gender:value.gender===g.id?null:g.id})}>{L(g,lang)}</button>)}</div></div>
-    <label className="field"><span>{s.profile.occ} <em>({s.profile.optional})</em></span><select value={value.occupation||''} onChange={e=>onChange({occupation:e.target.value||null})}><option value="">{s.profile.select}</option>{OCCUPATIONS.map(o=><option key={o.id} value={o.id}>{L(o,lang)}</option>)}</select></label>
-    <div className="field"><span>{s.profile.fam}</span><div className="scale">{[1,2,3,4,5].map(n=><button key={n} type="button" className={value.ai_familiarity===n?'on':''} onClick={()=>onChange({ai_familiarity:n})}>{n}</button>)}</div><div className="scale-labels"><span>{s.profile.famLow}</span><span>{s.profile.famHigh}</span></div></div>
-  </div><label className="consent"><input type="checkbox" checked={!!value.consent} onChange={e=>onChange({consent:e.target.checked})}/><span>{s.profile.consentPre}<button type="button" className="inline-link" onClick={e=>{e.preventDefault();setModal(true)}}>{s.profile.consentLink}</button>{s.profile.consentPost}</span></label><button className="btn primary big" disabled={!ok} onClick={onNext}>{s.profile.cta}</button>
-  {modal&&<div className="modal-back" onClick={()=>setModal(false)}><div className="modal" onClick={e=>e.stopPropagation()}><h3>{s.profile.modalTitle}</h3><div className="modal-body">{s.profile.privacy.map((p,j)=><p key={j}>{p}</p>)}</div><button className="btn" onClick={()=>setModal(false)}>{s.profile.close}</button></div></div>}</main>;
+  const [modal, setModal] = useState(false);
+  const ok = value.age_range && value.ai_familiarity && value.consent;
+
+  return (
+    <main className="page narrow">
+      <h2 className="h2">{s.profile.title}</h2>
+
+      <p className="muted">{s.profile.intro}</p>
+
+      <div className="panel form">
+        <label className="field">
+          <span>{s.profile.age}</span>
+
+          <select
+            value={value.age_range || ''}
+            onChange={e => onChange({ age_range: e.target.value })}
+          >
+            <option value="">{s.profile.select}</option>
+
+            {AGE_RANGES.map(a => (
+              <option key={a}>{a}</option>
+            ))}
+          </select>
+        </label>
+
+        <div className="field">
+          <span>
+            {s.profile.gender} <em>({s.profile.optional})</em>
+          </span>
+
+          <div className="seg wrap">
+            {GENDERS.map(g => (
+              <button
+                key={g.id}
+                type="button"
+                className={value.gender === g.id ? 'on' : ''}
+                onClick={() =>
+                  onChange({
+                    gender: value.gender === g.id ? null : g.id
+                  })
+                }
+              >
+                {L(g, lang)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="field">
+          <span>
+            {s.profile.occ} <em>({s.profile.optional})</em>
+          </span>
+
+          <select
+            value={value.occupation || ''}
+            onChange={e =>
+              onChange({ occupation: e.target.value || null })
+            }
+          >
+            <option value="">{s.profile.select}</option>
+
+            {OCCUPATIONS.map(o => (
+              <option key={o.id} value={o.id}>
+                {L(o, lang)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="field">
+          <span>{s.profile.fam}</span>
+
+          <div className="scale">
+            {[1, 2, 3, 4, 5].map(n => (
+              <button
+                key={n}
+                type="button"
+                className={value.ai_familiarity === n ? 'on' : ''}
+                onClick={() =>
+                  onChange({ ai_familiarity: n })
+                }
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+
+          <div className="scale-labels">
+            <span>{s.profile.famLow}</span>
+            <span>{s.profile.famHigh}</span>
+          </div>
+        </div>
+      </div>
+
+      <label className="consent">
+        <input
+          type="checkbox"
+          checked={!!value.consent}
+          onChange={e =>
+            onChange({ consent: e.target.checked })
+          }
+        />
+
+        <span>
+          {s.profile.consentPre}
+
+          <a
+            href="#"
+            className="inline-link"
+            onClick={e => {
+              e.preventDefault();
+              setModal(true);
+            }}
+          >
+            {s.profile.consentLink}
+          </a>
+
+          {s.profile.consentPost}
+        </span>
+      </label>
+
+      <button
+        className="btn primary big"
+        disabled={!ok}
+        onClick={onNext}
+      >
+        {s.profile.cta}
+      </button>
+
+      {modal && (
+        <div
+          className="modal-back"
+          onClick={() => setModal(false)}
+        >
+          <div
+            className="modal"
+            onClick={e => e.stopPropagation()}
+          >
+            <h3>{s.profile.modalTitle}</h3>
+
+            <div className="modal-body">
+              {s.profile.privacy.map((p, j) => (
+                <p key={j}>{p}</p>
+              ))}
+            </div>
+
+            <button
+              className="btn"
+              onClick={() => setModal(false)}
+            >
+              {s.profile.close}
+            </button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
 }
 
 function Stat({label,value,accent}){return <div className="stat" style={accent?{'--c':accent}:undefined}><div className="stat-v">{value}</div><div className="stat-l">{label}</div></div>}
