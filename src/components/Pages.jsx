@@ -11,6 +11,30 @@ export function Icon({ name, size = 22 }) {
     case 'ai': return <svg {...p}><rect x="4" y="6" width="16" height="12" rx="3" /><path d="M9 11v2M15 11v2M12 3v3" /></svg>;
     case 'clock': return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
     case 'check': return <svg {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>;
+    case 'warning':
+      return (
+        <svg {...p}>
+          <path d="M12 3 2.8 19h18.4L12 3z"/>
+          <path d="M12 9v4"/>
+          <path d="M12 17h.01"/>
+        </svg>
+      );
+    case 'explanation':
+      return (
+        <svg {...p}>
+          <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>
+          <path d="M8 9h8"/>
+          <path d="M8 13h5"/>
+        </svg>
+      );
+    case 'no-ai':
+      return (
+        <svg {...p}>
+          <circle cx="12" cy="12" r="9"/>
+          <path d="m9 9 6 6"/>
+          <path d="m15 9-6 6"/>
+        </svg>
+      );
     default: return <svg {...p}><circle cx="12" cy="12" r="9" /></svg>;
   }
 }

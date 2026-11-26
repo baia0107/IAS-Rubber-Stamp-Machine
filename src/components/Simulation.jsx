@@ -77,14 +77,50 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
         <div className="prep-divider" />
         <h3>{pt ? 'Neste nível:' : 'In this scenario:'}</h3>
         <div className="prep-features">
-          {!cfg.ai && <div className="prep-feature">{pt ? 'Sem apoio da IA' : 'No AI support'}</div>}
-          {cfg.ai && <div className="prep-feature">{pt ? 'IA ativa' : 'AI active'}</div>}
-          {cfg.expl && <div className="prep-feature">{pt ? 'Explicação da IA' : 'AI explanation'}</div>}
-          {cfg.time && <div className="prep-feature">{pt ? 'Tempo limite:' : 'Time limit:'} <strong>{timeSeconds} s</strong></div>}
-          {cfg.time && <div className="prep-feature prep-feature-note">{pt ? 'Se o tempo terminar sem uma decisão, assume-se a recomendação da IA.' : 'If time runs out without a decision, the AI recommendation will be applied.'}</div>}
+          {!cfg.ai && (
+            <div className="prep-feature">
+              <Icon name="no-ai" size={16} />
+              <span>{pt ? 'Sem apoio da IA' : 'No AI support'}</span>
+            </div>
+          )}
+
+          {cfg.ai && (
+            <div className="prep-feature">
+              <Icon name="ai" size={16} />
+              <span>{pt ? 'IA ativa' : 'AI active'}</span>
+            </div>
+          )}
+
+          {cfg.expl && (
+            <div className="prep-feature">
+              <Icon name="explanation" size={16} />
+              <span>{pt ? 'Explicação da IA' : 'AI explanation'}</span>
+            </div>
+          )}
+
+          {cfg.time && (
+            <div className="prep-feature">
+              <Icon name="clock" size={16} />
+              <span>
+                {pt ? 'Tempo limite:' : 'Time limit:'}
+                <strong>{timeSeconds} s</strong>
+              </span>
+            </div>
+          )}
+
+          {cfg.time && (
+            <div className="prep-feature prep-feature-note">
+              <Icon name="warning" size={16} />
+              <span>
+                {pt
+                  ? 'Se o tempo terminar sem uma decisão, assume-se a recomendação da IA.'
+                  : 'If time runs out without a decision, the AI recommendation will be applied.'}
+              </span>
+            </div>
+          )}
         </div>
-        {cfg.time && <div className="prep-timer-note"><Icon name="clock" size={18}/><span>{pt ? 'O cronómetro só começa quando carregares em “Estou pronta/o”.' : 'The countdown only starts when you press “I’m ready”.'}</span></div>}
-        <button className="btn primary big prep-ready" onClick={ready}>{pt ? 'ESTOU PRONTA/O' : "I'M READY"}</button>
+        {cfg.time && <div className="prep-timer-note"><Icon name="clock" size={18}/><span>{pt ? 'O cronómetro só começa quando carregares em “Iniciar Cenário”.' : 'The countdown only starts when you press “I’m ready”.'}</span></div>}
+        <button className="btn primary big prep-ready" onClick={ready}>{pt ? 'INICIAR CENÁRIO' : "I'M READY"}</button>
       </section>
     </div>;
   }
