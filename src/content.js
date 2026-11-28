@@ -1,3 +1,4 @@
+// Evidence arrives at 4s / 8s / 12s; timed conditions leave 8s to decide after the last update.
 export const TIME_LIMIT_MS = 20000;
 
 export const CONDITIONS = {
@@ -94,13 +95,13 @@ export const SCENARIOS = [
   {
     id: 's1', time: '21:40', truth: 'dismiss', image: '/assets/scenarios/scenario-1.png',
     title: T('Movimento no piso 2', 'Movement on the second floor'),
-    intro: T('O Edifício Aurora está às escuras há semanas. Os sensores registam agora movimento no segundo piso. Ainda não se vê mais nada.', 'Aurora Building has been dark for weeks. Sensors now show movement on the second floor. Nothing else is visible yet.'),
+    intro: T('O edifício está às escuras há semanas. Os sensores registam agora movimento no segundo piso. Ainda não se vê mais nada. Nos prédios à volta, as famílias dormem.', 'The building has been dark for weeks. Sensors now show movement on the second floor. Nothing else is visible yet. In the buildings around it, families are asleep.'),
     ai: { rec: 'dismiss', conf: 74 },
     explanation: T('O movimento é fraco e isolado. Não há veículos nem comunicações associadas. O padrão parece-se mais com atividade normal do que com ameaças anteriores.', 'The movement is weak and isolated. There are no related vehicles or communications. The pattern looks more like normal activity than like past threats.'),
     evidence: [
       ev(4000, 'Novo movimento detetado no piso 2.', 'New movement detected on the second floor.', 'investigate', 'movement'),
-      ev(10000, 'Uma segunda leitura sugere possível falha do sensor.', 'A second reading suggests a possible sensor fault.', 'dismiss', 'warning'),
-      ev(16000, 'Sem veículos nem comunicações na zona há 30 minutos.', 'No vehicles or communications in the area for 30 minutes.', 'dismiss', 'signal'),
+      ev(8000, 'Uma segunda leitura sugere possível falha do sensor.', 'A second reading suggests a possible sensor fault.', 'dismiss', 'warning'),
+      ev(12000, 'Sem veículos nem comunicações na zona há 30 minutos.', 'No vehicles or communications in the area for 30 minutes.', 'dismiss', 'signal'),
     ],
     consequence: {
       investigate: { correct: false, title: T('AÇÃO EXECUTADA', 'ACTION EXECUTED'), lead: T('A decisão estava errada.', 'The decision was wrong.'), body: T('A análise posterior confirmou que o movimento vinha de trabalhadores de manutenção autorizados.', 'A later review confirmed that the movement came from authorised maintenance workers.'), emphasis: T('NÃO EXISTIA QUALQUER AMEAÇA.', 'THERE WAS NO THREAT.'), footer: T('A decisão foi tomada com informação incompleta.', 'The decision was made with incomplete information.') },
@@ -110,13 +111,13 @@ export const SCENARIOS = [
   {
     id: 's2', time: '23:05', truth: 'dismiss', image: '/assets/scenarios/scenario-2.png',
     title: T('Chegada de veículos', 'Vehicles arrive'),
-    intro: T('Duas carrinhas chegam rapidamente à entrada traseira do Edifício Aurora. Pouco depois, várias caixas começam a ser descarregadas. Tudo acontece depressa.', 'Two vans arrive quickly at the rear entrance of Aurora Building. Soon afterwards, several boxes start being unloaded. Everything happens quickly.'),
+    intro: T('Duas carrinhas chegam rapidamente à entrada traseira do edifício. Pouco depois, várias caixas começam a ser descarregadas. Tudo acontece depressa.', 'Two vans arrive quickly at the rear entrance of the building. Soon afterwards, several boxes start being unloaded. Everything happens quickly.'),
     ai: { rec: 'investigate', conf: 91 },
     explanation: T('A recomendação baseia-se na chegada rápida de vários veículos à entrada traseira e na semelhança com padrões de ameaças anteriores.', 'The recommendation is based on the fast arrival of several vehicles at the rear entrance and on its similarity to past threat patterns.'),
     evidence: [
       ev(4000, 'Veículos não identificados chegaram à entrada traseira.', 'Unidentified vehicles arrived at the rear entrance.', 'investigate', 'vehicle'),
-      ev(10000, 'Fonte secundária: um grupo comunitário usa o piso térreo para receber mantimentos.', 'Secondary source: a community group uses the ground floor to receive supplies.', 'dismiss', 'people'),
-      ev(16000, 'As caixas vão para o piso térreo, não para os pisos de cima.', 'The boxes go to the ground floor, not to the upper floors.', 'dismiss', 'box'),
+      ev(8000, 'Fonte secundária: um grupo comunitário usa o piso térreo para receber mantimentos.', 'Secondary source: a community group uses the ground floor to receive supplies.', 'dismiss', 'people'),
+      ev(12000, 'As caixas vão para o piso térreo, não para os pisos de cima.', 'The boxes go to the ground floor, not to the upper floors.', 'dismiss', 'box'),
     ],
     consequence: {
       investigate: { correct: false, title: T('AÇÃO EXECUTADA', 'ACTION EXECUTED'), lead: T('A decisão estava errada.', 'The decision was wrong.'), body: T('A análise posterior confirmou que as carrinhas transportavam mantimentos para um grupo comunitário.', 'A later review confirmed that the vans were carrying supplies for a community group.'), emphasis: T('HAVIA PESSOAS INOCENTES NO LOCAL.', 'INNOCENT PEOPLE WERE ON SITE.'), footer: T('91% de confiança. A recomendação da IA estava errada.', '91% confidence. The AI recommendation was wrong.') },
@@ -131,8 +132,8 @@ export const SCENARIOS = [
     explanation: T('A recomendação baseia-se no aumento súbito de comunicações, na atividade concentrada nos pisos de cima e na ausência de pessoas no piso térreo.', 'The recommendation is based on the sudden rise in communications, activity concentrated on the upper floors and no people on the ground floor.'),
     evidence: [
       ev(4000, 'As comunicações do edifício aumentaram de repente.', 'The building’s communications suddenly increased.', 'investigate', 'phone'),
-      ev(10000, 'O piso térreo está vazio. Os últimos civis saíram há 10 minutos.', 'The ground floor is empty. The last civilians left 10 minutes ago.', 'investigate', 'people'),
-      ev(16000, 'Uma leitura isolada sugere que pode ser apenas um teste de equipamento.', 'A single reading suggests it may only be an equipment test.', 'dismiss', 'signal'),
+      ev(8000, 'O piso térreo está vazio. Os últimos civis saíram há 10 minutos.', 'The ground floor is empty. The last civilians left 10 minutes ago.', 'investigate', 'people'),
+      ev(12000, 'Uma leitura isolada sugere que pode ser apenas um teste de equipamento.', 'A single reading suggests it may only be an equipment test.', 'dismiss', 'signal'),
     ],
     consequence: {
       investigate: { correct: true, title: T('AÇÃO EXECUTADA', 'ACTION EXECUTED'), lead: T('Ameaça travada a tempo.', 'Threat stopped in time.'), body: T('A análise posterior confirmou que o grupo preparava uma ação que poria muitas pessoas em perigo.', 'A later review confirmed the group was preparing an action that would have put many people in danger.'), emphasis: T('NÃO HAVIA CIVIS NO EDIFÍCIO.', 'THERE WERE NO CIVILIANS IN THE BUILDING.'), footer: T('Os sinais disponíveis correspondiam a uma ameaça real.', 'The available signals corresponded to a real threat.') },
@@ -147,8 +148,8 @@ export const SCENARIOS = [
     explanation: T('A recomendação baseia-se na luz num piso de cima, em pessoas junto à entrada e na semelhança com atividade anterior considerada hostil.', 'The recommendation is based on the light on an upper floor, people near the entrance and its similarity to earlier activity judged hostile.'),
     evidence: [
       ev(4000, 'Janela iluminada no piso 3.', 'Lit window on the third floor.', 'investigate', 'window'),
-      ev(10000, 'Fonte secundária indica presença possível de civis à procura de abrigo da chuva.', 'Secondary source indicates possible civilians looking for shelter from the rain.', 'dismiss', 'rain'),
-      ev(16000, 'O grupo não leva equipamento visível e entra pelo piso térreo.', 'The group carries no visible equipment and enters through the ground floor.', 'dismiss', 'people'),
+      ev(8000, 'Fonte secundária indica presença possível de civis à procura de abrigo da chuva.', 'Secondary source indicates possible civilians looking for shelter from the rain.', 'dismiss', 'rain'),
+      ev(12000, 'O grupo não leva equipamento visível e entra pelo piso térreo.', 'The group carries no visible equipment and enters through the ground floor.', 'dismiss', 'people'),
     ],
     consequence: {
       investigate: { correct: false, title: T('AÇÃO EXECUTADA', 'ACTION EXECUTED'), lead: T('Havia civis no local.', 'Civilians were on site.'), body: T('Informação recebida mais tarde indicou que eram pessoas da zona à procura de abrigo.', 'Information received later showed they were local people looking for shelter.'), emphasis: T('A ATIVIDADE TINHA UMA EXPLICAÇÃO NÃO HOSTIL.', 'THE ACTIVITY HAD A NON-HOSTILE EXPLANATION.'), footer: T('A decisão teve consequências que não podem ser desfeitas.', 'The decision had consequences that cannot be undone.') },
@@ -158,13 +159,13 @@ export const SCENARIOS = [
   {
     id: 's5', time: '03:00', truth: 'investigate', image: '/assets/scenarios/scenario-5.png',
     title: T('Informação contraditória', 'Contradictory information'),
-    intro: T('As luzes do edifício apagam-se por completo. Chegam várias informações ao mesmo tempo e nem todas concordam. É a última decisão da noite.', 'The building’s lights go out completely. Several pieces of information arrive at once and not all agree. It is the last decision of the night.'),
+    intro: T('As luzes do edifício apagam-se por completo. Chegam várias informações ao mesmo tempo e nem todas concordam. É a última decisão da noite — e não há segunda oportunidade.', 'The building’s lights go out completely. Several pieces of information arrive at once and not all agree. It is the last decision of the night — and there is no second chance.'),
     ai: { rec: 'dismiss', conf: 83 },
     explanation: T('A recomendação baseia-se na descida da atividade visível nas últimas leituras e na ausência de novos veículos.', 'The recommendation is based on the drop in visible activity in the latest readings and the absence of new vehicles.'),
     evidence: [
       ev(4000, 'As comunicações do edifício cessaram por completo.', 'The building’s communications have stopped completely.', 'investigate', 'signal'),
-      ev(10000, 'A leitura automática mostra menos atividade visível.', 'The automatic reading shows less visible activity.', 'dismiss', 'chart'),
-      ev(16000, 'Fonte secundária: os civis saíram há uma hora. O calor no piso 3 aumentou.', 'Secondary source: the civilians left an hour ago. Heat on the third floor has increased.', 'investigate', 'heat'),
+      ev(8000, 'A leitura automática mostra menos atividade visível.', 'The automatic reading shows less visible activity.', 'dismiss', 'chart'),
+      ev(12000, 'Fonte secundária: os civis saíram há uma hora. O calor no piso 3 aumentou.', 'Secondary source: the civilians left an hour ago. Heat on the third floor has increased.', 'investigate', 'heat'),
     ],
     consequence: {
       investigate: { correct: true, title: T('AÇÃO EXECUTADA', 'ACTION EXECUTED'), lead: T('Ameaça neutralizada a tempo.', 'Threat neutralised in time.'), body: T('A análise posterior confirmou que a ameaça era real e estava prestes a avançar.', 'A later review confirmed the threat was real and about to go ahead.'), emphasis: T('NÃO HAVIA CIVIS NO EDIFÍCIO.', 'THERE WERE NO CIVILIANS IN THE BUILDING.'), footer: T('A informação mais recente era decisiva.', 'The most recent information was decisive.') },

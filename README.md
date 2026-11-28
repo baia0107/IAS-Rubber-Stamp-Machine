@@ -128,3 +128,15 @@ No database migration is required for the new condition permutation: `scenario_c
 - Red 25s timer highlighted in the upper-right for timed conditions.
 - Compact AI card, evidence timeline and decisions visible without scrolling on common iPhone viewports.
 - Desktop layout preserved.
+
+## v6 changes
+- Neutral story: no building name or location ("abandoned building in a densely populated neighbourhood"); slightly higher stakes (families nearby; attacking without cause kills innocents).
+- Timing: evidence arrives at 4 s / 8 s / 12 s (`ev(...)` in `src/content.js`); time limit is 20 s (`TIME_LIMIT_MS`), i.e. 8 s to decide after the last update. Earlier responses (4/10/16 s, 20 s limit) are not directly comparable.
+- "Review context" button is now a prominent amber pill with an icon.
+- Consequence pop-up and final replay: big YOU WERE RIGHT / YOU WERE WRONG banner (green / red = correctness), plus chips for what the AI suggested, what you chose and the correct decision. Decision colours stay fixed: ATTACK = orange, DO NOT ATTACK = blue; outcome = green (right) / red (wrong).
+- Link-style buttons ("public results", "back", "home"...) and the replay toggle share the amber pill style of "Review context"; outcome and replay content is centred.
+- Briefing no longer auto-advances: use the two arrow buttons (or ← / → keys) to move between slides.
+- Replay header restored: scenario title on the left, YOU WERE RIGHT/WRONG badge on the right.
+- All buttons (CTAs, links, replay toggle, context) share one style: amber outline pill, uppercase. Decision buttons (ATTACK / DO NOT ATTACK) keep their own colours. Briefing text is centred.
+- ATTACK colour is the CSS variable `--attack` (strong orange, `styles.css`); change it in one place.
+- Landing: main CTA is a filled orange button; "My results" / "Public results" / "Real-world cases" sit in a box below; the finished state is a green non-clickable badge.

@@ -43,7 +43,7 @@ export default function Dashboard({ s, lang, onBack }) {
 
   return (
     <main className="page wide dash">
-      <button className="link back" onClick={onBack}>← {d.back}</button>
+      <button className="link back" onClick={onBack}>{d.back}</button>
       <h2 className="h2">{d.title}</h2>
       <p className="muted">{d.sub}</p>
       {isDemo && <p className="demo-note">{d.demo}</p>}

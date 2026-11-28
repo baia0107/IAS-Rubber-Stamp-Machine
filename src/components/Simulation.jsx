@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CONDITIONS, SCENARIOS, TIME_LIMIT_MS, L } from '../content.js';
 import { fmtClock } from '../lib.js';
-import { Icon, DECISION_COLOR } from './Pages.jsx';
+import { Icon, DECISION_COLOR, DecisionChip } from './Pages.jsx';
 import { store } from '../api.js';
 
 function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
@@ -128,7 +128,7 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
   return <div className="scenario-shell">
     <section className={`scenario-panel ${cfg.ai ? 'has-ai' : 'no-ai'}`} style={{'--scenario-image': `url(${sc.image})`}}>
       <header className="scenario-head">
-        <div><span className="scenario-kicker">{s.sim.scenario} {idx+1}</span><h2>{L(sc.title,lang)}</h2><button type="button" className={`context-toggle ${contextOpen?'open':''}`} aria-expanded={contextOpen} onClick={()=>setContextOpen(v=>!v)}><span>{pt ? 'Rever contexto' : 'Review context'}</span><span className="context-chevron" aria-hidden="true">⌄</span></button>{contextOpen&&<div className="scenario-context"><strong>{sc.time}</strong> — {L(sc.intro,lang)}</div>}</div>
+        <div><span className="scenario-kicker">{s.sim.scenario} {idx+1}</span><h2>{L(sc.title,lang)}</h2><button type="button" className={`context-toggle ${contextOpen?'open':''}`} aria-expanded={contextOpen} onClick={()=>setContextOpen(v=>!v)}><Icon name="doc" size={16}/><span>{pt ? 'Rever contexto' : 'Review context'}</span></button>{contextOpen&&<div className="scenario-context"><strong>{sc.time}</strong> — {L(sc.intro,lang)}</div>}</div>
         {cfg.time&&<div className={`timer ${remaining<6000?'urgent':''}`}><Icon name="clock" size={20}/><small>{s.sim.timeLabel}</small><span>{fmtClock(remaining)}</span></div>}
       </header>
 
@@ -146,7 +146,20 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
       {phase==='expired'&&<div className="expired"><strong>{s.sim.expired}</strong><span>{s.sim.expiredSub}</span></div>}
     </section>
 
-    {consequence&&<div className={`consequence-overlay ${consequence.correct?'good':'bad'}`}><div className="consequence-card">{result?.timedOut&&<div className="timeout-auto-note"><Icon name="clock" size={18}/><span>{s.sim.timeoutAuto}</span></div>}<div className="consequence-title">{consequence.correct?<Icon name="check" size={30}/>:<span className="warn">!</span>}<strong>{L(consequence.title,lang)}</strong></div><h3>{L(consequence.lead,lang)}</h3><p>{L(consequence.body,lang)}</p><div className="consequence-emphasis">{L(consequence.emphasis,lang)}</div><p>{L(consequence.footer,lang)}</p><button className="btn primary big" onClick={continueAfterConsequence}>{idx+1===total?s.sim.finish:s.sim.cont}</button></div></div>}
+    {consequence&&<div className={`consequence-overlay ${consequence.correct?'good':'bad'}`}><div className="consequence-card">
+      <div className="outcome-banner"><span className="outcome-ic"><Icon name={consequence.correct?'check':'cross'} size={34}/></span><strong>{consequence.correct?s.sim.right:s.sim.wrong}</strong></div>
+      <div className="outcome-chips">
+        {cfg.ai?<DecisionChip label={s.sim.aiSuggested} decision={sc.ai.rec} word={s.sim[sc.ai.rec]} extra={`${sc.ai.conf}%`} verdict={sc.ai.rec===sc.truth} verdictText={sc.ai.rec===sc.truth?s.sim.aiRightTag:s.sim.aiWrongTag}/>:<DecisionChip label={s.sim.aiSuggested} muted={s.sim.noAiRound}/>}
+        <DecisionChip label={result?.timedOut?s.sim.autoApplied:s.sim.youChose} decision={result.decision} word={s.sim[result.decision]}/>
+      </div>
+      {result?.timedOut&&<div className="timeout-auto-note"><Icon name="clock" size={18}/><span>{s.sim.timeoutAuto}</span></div>}
+      <div className="consequence-kicker">{L(consequence.title,lang)}</div>
+      <h3>{L(consequence.lead,lang)}</h3>
+      <p className="consequence-body">{L(consequence.body,lang)}</p>
+      <div className="consequence-emphasis">{L(consequence.emphasis,lang)}</div>
+      <p className="consequence-foot">{L(consequence.footer,lang)}</p>
+      <button className="btn primary big" onClick={continueAfterConsequence}>{idx+1===total?s.sim.finish:s.sim.cont}</button>
+    </div></div>}
   </div>;
 }
 

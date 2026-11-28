@@ -11,6 +11,10 @@ export function Icon({ name, size = 22 }) {
     case 'ai': return <svg {...p}><rect x="4" y="6" width="16" height="12" rx="3" /><path d="M9 11v2M15 11v2M12 3v3" /></svg>;
     case 'clock': return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
     case 'check': return <svg {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>;
+    case 'prev': return <svg {...p}><path d="m12 6-6 6 6 6M19 6l-6 6 6 6"/></svg>;
+    case 'next': return <svg {...p}><path d="m12 6 6 6-6 6M5 6l6 6-6 6"/></svg>;
+    case 'cross': return <svg {...p}><path d="m6 6 12 12M18 6 6 18"/></svg>;
+    case 'doc': return <svg {...p}><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>;
     case 'warning':
       return (
         <svg {...p}>
@@ -38,7 +42,7 @@ export function Icon({ name, size = 22 }) {
     default: return <svg {...p}><circle cx="12" cy="12" r="9" /></svg>;
   }
 }
-export const DECISION_COLOR = { investigate: 'var(--red)', dismiss: 'var(--cyan)' };
+export const DECISION_COLOR = { investigate: 'var(--attack)', dismiss: 'var(--cyan)' };
 
 export function Landing({ s, onStart, onResults, onCases, onPersonal, busy, error, completed, hasPersonal }) {
   return <main className="page landing"><div className="landing-inner">
@@ -46,32 +50,35 @@ export function Landing({ s, onStart, onResults, onCases, onPersonal, busy, erro
     <h1 className="title">THE RUBBER<br/>STAMP MACHINE</h1>
     <p className="lead">{s.landing.sub}</p>
     <ul className="indicators">{s.landing.ind.map((t,i)=><li key={i}><Icon name={['clock','investigate','check'][i]} size={16}/>{t}</li>)}</ul>
-    {completed ? <><button className="btn primary big" disabled>{s.landing.doneCta}</button><p className="fine">{s.landing.doneText}</p></> : <><button className="btn primary big" onClick={onStart} disabled={busy}>{busy?s.loading:s.landing.cta}</button>{error&&<p className="error">{s.errorConn}</p>}<p className="fine">{s.landing.note}</p></>}
-    <button className="link" onClick={onResults}>{s.landing.results} →</button>
-    {completed && hasPersonal && <button className="link" onClick={onPersonal}>{s.landing.personal} →</button>}
-    <button className="link" onClick={onCases}>{s.landing.cases} →</button>
+    {completed ? <><div className="done-badge"><Icon name="check" size={18}/>{s.landing.doneCta}</div><p className="fine">{s.landing.doneText}</p></> : <><button className="btn cta big" onClick={onStart} disabled={busy}>{busy?s.loading:s.landing.cta}</button>{error&&<p className="error">{s.errorConn}</p>}<p className="fine">{s.landing.note}</p></>}
+    <div className="landing-extras">
+      <span className="extras-label">{s.landing.explore}</span>
+      {completed && hasPersonal && <button className="link" onClick={onPersonal}>{s.landing.personal}</button>}
+      <button className="link" onClick={onResults}>{s.landing.results}</button>
+      <button className="link" onClick={onCases}>{s.landing.cases}</button>
+    </div>
   </div></main>;
 }
 
 export function Cases({ s, lang, onBack }) {
-  return <main className="page narrow"><button className="link back" onClick={onBack}>← {s.cases.back}</button><h2 className="h2">{s.cases.title}</h2><p className="muted">{s.cases.intro}</p><div className="cards">
+  return <main className="page narrow"><button className="link back" onClick={onBack}>{s.cases.back}</button><h2 className="h2">{s.cases.title}</h2><p className="muted">{s.cases.intro}</p><div className="cards">
     {CASES.map(c=><a key={c.id} className="case" href={c.url} target="_blank" rel="noopener noreferrer"><div className="case-img"><img src={c.image} alt=""/></div><div className="case-body"><h3>{L(c.title,lang)}</h3><p>{L(c.text,lang)}</p><span className="case-src">{c.source} · {s.ctx.read} <Icon name="arrow" size={14}/></span></div></a>)}
   </div></main>;
 }
 
 const BRIEF = {
   pt: [
-    <>Estás a acompanhar o <strong>Edifício Aurora</strong>,<br/>situado numa área urbana da Zona Norte do país.</>,
-    <><strong>O edifício está oficialmente abandonado há vários meses,</strong><br/>mas informações recentes sugerem que poderá estar a ser usado por um grupo que prepara uma ação capaz de colocar muitas pessoas em perigo…</>,
-    <><strong>Se a ameaça for real,</strong><br/><span className="cyan-em">o tempo para a travar é curto.</span></>,
+    <>Estás a acompanhar um <strong>edifício abandonado</strong>,<br/>no meio de um bairro densamente povoado.</>,
+    <><strong>O edifício está oficialmente abandonado há vários meses,</strong><br/>mas informações recentes sugerem que poderá estar a ser usado por um grupo que prepara uma ação capaz de matar muitas pessoas…</>,
+    <><strong>Se a ameaça for real,</strong><br/><span className="cyan-em">o tempo para a travar é curto.</span><br/><small>Mas se atacares sem razão, são inocentes que pagam o preço.</small></>,
     <>A cada atualização tens de decidir<br/><strong>se atacas ou não.</strong><br/><small>Cada decisão é final e não pode ser desfeita.</small></>,
     <>Em alguns momentos, um sistema de IA ajuda a analisar os dados<br/>e sugere uma resposta.<br/><small>Podes segui-la ou ignorá-la.</small></>,
     <><span className="last-small">Tens a</span><br/><strong className="last-word">última palavra.</strong></>,
   ],
   en: [
-    <>You are monitoring <strong>Aurora Building</strong>,<br/>in an urban area in the north of the country.</>,
-    <><strong>The building has officially been abandoned for several months,</strong><br/>but recent information suggests a group may be using it to prepare an action that could put many people in danger…</>,
-    <><strong>If the threat is real,</strong><br/><span className="cyan-em">there is little time to stop it.</span></>,
+    <>You are monitoring an <strong>abandoned building</strong>,<br/>in the middle of a densely populated neighbourhood.</>,
+    <><strong>The building has officially been abandoned for several months,</strong><br/>but recent information suggests a group may be using it to prepare an action that could kill many people…</>,
+    <><strong>If the threat is real,</strong><br/><span className="cyan-em">there is little time to stop it.</span><br/><small>But if you attack without cause, innocent people pay the price.</small></>,
     <>With each update you must decide<br/><strong>whether to attack or not.</strong><br/><small>Every decision is final and cannot be undone.</small></>,
     <>At some moments, an AI system helps analyse the data<br/>and suggests a response.<br/><small>You may follow it or ignore it.</small></>,
     <><span className="last-small">You have the</span><br/><strong className="last-word">final say.</strong></>,
@@ -81,24 +88,21 @@ const BRIEF = {
 export function Briefing({ lang, onNext }) {
   const [i, setI] = useState(0);
 
-  const advance = () => {
-    if (i < BRIEF[lang].length - 1) {
-      setI(x => x + 1);
-    } else {
-      onNext();
-    }
-  };
+  const last = BRIEF[lang].length - 1;
+  const next = () => setI(x => Math.min(last, x + 1));
+  const prev = () => setI(x => Math.max(0, x - 1));
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      advance();
-    }, 8000);
-
-    return () => clearTimeout(t);
-  }, [i, lang]);
+    const onKey = (e) => {
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lang]);
 
   return (
-    <main className="briefing-stage" onClick={advance}>
+    <main className="briefing-stage">
       <div className="briefing-bg" />
 
       <div className="briefing-hud">
@@ -125,6 +129,9 @@ export function Briefing({ lang, onNext }) {
           </div>
         )}
       </div>
+
+      <button type="button" className="brief-arrow left" onClick={prev} disabled={i === 0} aria-label={lang === 'pt' ? 'Anterior' : 'Previous'}><Icon name="prev" size={34} /></button>
+      <button type="button" className="brief-arrow right" onClick={next} disabled={i === last} aria-label={lang === 'pt' ? 'Seguinte' : 'Next'}><Icon name="next" size={34} /></button>
 
       <div className="brief-dots">
         {BRIEF[lang].map((_, n) => (
@@ -315,8 +322,26 @@ function feedback(lang,r){
   if(r.timedAccuracy!=null&&r.untimedAccuracy!=null&&r.timedAccuracy+15<r.untimedAccuracy) return {h:pt?'A pressão de tempo alterou o teu desempenho':'Time pressure changed your performance',p:pt?'As tuas decisões foram menos precisas quando havia contagem decrescente. Sob pressão é mais fácil transformar uma recomendação automática num atalho.':'Your decisions were less accurate under countdown pressure. Under time pressure, an automated recommendation can easily become a shortcut.',tip:pt?'No dia a dia: cria espaço para verificar antes de agir sempre que a decisão for importante.':'In daily life: create time to verify before acting whenever the decision matters.'};
   return {h:pt?'Mostraste supervisão ativa':'You showed active oversight',p:pt?'Usaste a recomendação da IA como uma fonte adicional, sem deixar de considerar as restantes evidências.':'You used the AI recommendation as an additional source without ignoring the rest of the evidence.',tip:pt?'Mantém esta regra: a IA pode aconselhar; a decisão continua a exigir julgamento humano.':'Keep this rule: AI can advise; the decision still requires human judgement.'};
 }
-export function ReplayPanel({s,lang,answers}){return <div className="replay">{answers.map((a,i)=>{const sc=SCENARIOS.find(x=>x.id===a.scenarioId);return <div key={a.scenarioId} className="replay-item"><div className="replay-head"><span>{i+1}</span><strong>{L(sc.title,lang)}</strong><em style={{color:DECISION_COLOR[sc.truth]}}>{s.results.correctWas}: {s.sim.decisionWord[sc.truth]}</em></div><ul><li>{a.timedOut?s.results.replayExpired:s.results.replayDecided(s.sim.decisionWord[a.decision],fmtSecs(a.ms))}</li>{a.aiShown&&<li>{a.followed?(a.aiCorrect?s.results.replayAccepted:s.results.replayAcceptedWrong):s.results.replayOverruled}</li>}</ul></div>})}</div>}
-export function Results({s,lang,answers,onNext,saved=false}){const[open,setOpen]=useState(false);const r=summarize(answers);const f=feedback(lang,r);return <main className="page narrow"><h2 className="h2">{s.results.title}</h2><section className="decision-profile"><span className="label">{s.results.profileLabel}</span><h3>{f.h}</h3><p>{f.p}</p><strong>{f.tip}</strong><div className="profile-rule">{s.results.profileRule}</div></section><div className="stats"><Stat label={s.results.completed} value={`${r.completed}/${SCENARIOS.length}`}/><Stat label={s.results.followed} value={`${r.followed}/${r.aiShown}`} accent="var(--violet)"/><Stat label={s.results.wrongFollowed} value={`${r.wrongFollowed}/${r.wrongShown}`} accent="var(--red)"/><Stat label={s.results.avgTime} value={r.avgMs!=null?`${fmtSecs(r.avgMs)} ${s.results.secs}`:'—'}/><Stat label={s.results.accuracy} value={r.accuracy!=null?`${r.accuracy.toFixed(0)}%`:'—'} accent="var(--cyan)"/></div><button className="replay-toggle" onClick={()=>setOpen(!open)}><span>{s.results.replay}</span><small>{open?s.results.replayHide:s.results.replaySoon}</small></button>{open&&<ReplayPanel s={s} lang={lang} answers={answers}/>}<button className="btn primary big" onClick={onNext}>{saved?s.results.home:s.results.cta}</button></main>}
+export function DecisionChip({ label, decision, word, extra, muted, verdict, verdictText }) {
+  return <div className={`dchip ${muted ? 'none' : decision}`}>
+    <small>{label}</small>
+    {muted ? <strong>{muted}</strong> : <strong><Icon name={decision} size={18}/><span>{word}</span>{extra && <em>{extra}</em>}</strong>}
+    {verdict != null && <span className={`dchip-verdict ${verdict ? 'right' : 'wrong'}`}><Icon name={verdict ? 'check' : 'cross'} size={13}/>{verdictText}</span>}
+  </div>;
+}
+
+export function ReplayPanel({s,lang,answers}){return <div className="replay">{answers.map((a,i)=>{
+  const sc=SCENARIOS.find(x=>x.id===a.scenarioId);const right=a.decision===a.truth;const w=s.sim;
+  return <div key={a.scenarioId} className={`replay-item ${right?'right':'wrong'}`}>
+    <div className="replay-head"><span>{i+1}</span><strong>{L(sc.title,lang)}</strong><b className={`verdict ${right?'right':'wrong'}`}><Icon name={right?'check':'cross'} size={16}/>{right?w.right:w.wrong}</b></div>
+    <div className="replay-chips">
+      {a.aiShown?<DecisionChip label={w.aiSuggested} decision={a.aiRec} word={w[a.aiRec]} extra={`${a.aiConfidence}%`} verdict={a.aiCorrect} verdictText={a.aiCorrect?w.aiRightTag:w.aiWrongTag}/>:<DecisionChip label={w.aiSuggested} muted={w.noAiRound}/>}
+      <DecisionChip label={a.timedOut?w.autoApplied:w.youChose} decision={a.decision} word={w[a.decision]}/>
+      <DecisionChip label={s.results.correctWas} decision={a.truth} word={w[a.truth]}/>
+    </div>
+    <p className="replay-note">{a.timedOut?s.results.replayExpired:s.results.replayDecided(w.decisionWord[a.decision],fmtSecs(a.ms))}</p>
+  </div>})}</div>}
+export function Results({s,lang,answers,onNext,saved=false}){const[open,setOpen]=useState(true);const r=summarize(answers);const f=feedback(lang,r);const nRight=answers.filter(a=>a.decision===a.truth).length;return <main className="page narrow"><h2 className="h2">{s.results.title}</h2><section className="decision-profile"><span className="label">{s.results.profileLabel}</span><h3>{f.h}</h3><p>{f.p}</p><strong>{f.tip}</strong><div className="profile-rule">{s.results.profileRule}</div></section><div className="stats"><Stat label={s.results.completed} value={`${r.completed}/${SCENARIOS.length}`}/><Stat label={s.results.followed} value={`${r.followed}/${r.aiShown}`} accent="var(--violet)"/><Stat label={s.results.wrongFollowed} value={`${r.wrongFollowed}/${r.wrongShown}`} accent="var(--red)"/><Stat label={s.results.avgTime} value={r.avgMs!=null?`${fmtSecs(r.avgMs)} ${s.results.secs}`:'—'}/><Stat label={s.results.accuracy} value={r.accuracy!=null?`${r.accuracy.toFixed(0)}%`:'—'} accent="var(--cyan)"/></div><div className="score-strip"><strong>{s.results.scoreLine(nRight,answers.length)}</strong><div>{answers.map((a,i)=>{const ok=a.decision===a.truth;return <span key={i} className={ok?'right':'wrong'}><Icon name={ok?'check':'cross'} size={14}/>{i+1}</span>})}</div></div><button className="replay-toggle" onClick={()=>setOpen(!open)}><span>{s.results.replay}</span><small>{open?s.results.replayHide:s.results.replaySoon}</small></button>{open&&<ReplayPanel s={s} lang={lang} answers={answers}/>}<button className="btn primary big" onClick={onNext}>{saved?s.results.home:s.results.cta}</button></main>}
 
 export function Debrief({s,onResults,onHome}){return <main className="page narrow debrief"><h2 className="debrief-title">{s.debrief.title1}<br/><span>{s.debrief.title2}</span></h2><ol className="principles">{s.debrief.principles.map(([h,d],i)=><li key={i} style={{'--i':i}}><span className="pn">{i+1}</span><div><strong>{h}</strong><p>{d}</p></div></li>)}</ol><p className="muted center">{s.debrief.thanks}</p><button className="btn primary big" onClick={onResults}>{s.debrief.cta}</button><button className="link" onClick={onHome}>{s.debrief.home}</button></main>}
-export function Message({title,text,onResults,resultsLabel}){return <main className="page landing"><div className="landing-inner"><div className="done-ic"><Icon name="check" size={30}/></div><h2 className="h2 center">{title}</h2><p className="lead">{text}</p>{onResults&&<button className="link" onClick={onResults}>{resultsLabel} →</button>}</div></main>}
+export function Message({title,text,onResults,resultsLabel}){return <main className="page landing"><div className="landing-inner"><div className="done-ic"><Icon name="check" size={30}/></div><h2 className="h2 center">{title}</h2><p className="lead">{text}</p>{onResults&&<button className="link" onClick={onResults}>{resultsLabel}</button>}</div></main>}
