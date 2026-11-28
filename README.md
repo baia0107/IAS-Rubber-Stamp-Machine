@@ -140,3 +140,5 @@ No database migration is required for the new condition permutation: `scenario_c
 - All buttons (CTAs, links, replay toggle, context) share one style: amber outline pill, uppercase. Decision buttons (ATTACK / DO NOT ATTACK) keep their own colours. Briefing text is centred.
 - ATTACK colour is the CSS variable `--attack` (strong orange, `styles.css`); change it in one place.
 - Landing: main CTA is a filled orange button; "My results" / "Public results" / "Real-world cases" sit in a box below; the finished state is a green non-clickable badge.
+- Mobile scroll fix (v15): the scenario screen no longer uses a fixed-height inner scroll box (broke in WhatsApp/iOS/Samsung in-app browsers). It now scrolls as a normal page with a sticky ATTACK / DO NOT ATTACK bar at the bottom; phones in landscape get a compact two-column layout.
+- Countdown moved from the header into the sticky decision bar (just above ATTACK / DO NOT ATTACK), with a shrinking progress line.

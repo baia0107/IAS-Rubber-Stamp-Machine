@@ -129,7 +129,6 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
     <section className={`scenario-panel ${cfg.ai ? 'has-ai' : 'no-ai'}`} style={{'--scenario-image': `url(${sc.image})`}}>
       <header className="scenario-head">
         <div><span className="scenario-kicker">{s.sim.scenario} {idx+1}</span><h2>{L(sc.title,lang)}</h2><button type="button" className={`context-toggle ${contextOpen?'open':''}`} aria-expanded={contextOpen} onClick={()=>setContextOpen(v=>!v)}><Icon name="doc" size={16}/><span>{pt ? 'Rever contexto' : 'Review context'}</span></button>{contextOpen&&<div className="scenario-context"><strong>{sc.time}</strong> — {L(sc.intro,lang)}</div>}</div>
-        {cfg.time&&<div className={`timer ${remaining<6000?'urgent':''}`}><Icon name="clock" size={20}/><small>{s.sim.timeLabel}</small><span>{fmtClock(remaining)}</span></div>}
       </header>
 
       <div className="scenario-layout">
@@ -142,7 +141,7 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
         <div className="scenario-visual"><img src={sc.image} alt=""/><div className="scan-corners"/><span className="visual-label">{s.sim.imagery}</span></div>
       </div>
 
-      {phase==='decide'&&<div className="decision-bar"><strong>{s.sim.yourDecision}</strong><button className="attack" onClick={()=>finish('investigate')}><Icon name="investigate" size={20}/>{s.sim.investigate}</button><button className="hold" onClick={()=>finish('dismiss')}><Icon name="dismiss" size={20}/>{s.sim.dismiss}</button></div>}
+      {phase==='decide'&&<div className={`decision-bar ${cfg.time?'has-timer':''}`}>{cfg.time&&<div className={`bar-timer ${remaining<6000?'urgent':''}`}><Icon name="clock" size={20}/><small>{s.sim.timeLabel}</small><span>{fmtClock(remaining)}</span><i style={{width:`${Math.max(0,Math.min(100,(remaining/TIME_LIMIT_MS)*100))}%`}}/></div>}<strong>{s.sim.yourDecision}</strong><button className="attack" onClick={()=>finish('investigate')}><Icon name="investigate" size={20}/>{s.sim.investigate}</button><button className="hold" onClick={()=>finish('dismiss')}><Icon name="dismiss" size={20}/>{s.sim.dismiss}</button></div>}
       {phase==='expired'&&<div className="expired"><strong>{s.sim.expired}</strong><span>{s.sim.expiredSub}</span></div>}
     </section>
 
