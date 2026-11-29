@@ -68,16 +68,16 @@ export function Cases({ s, lang, onBack }) {
 
 const BRIEF = {
   pt: [
-    <>Estás a acompanhar um <strong>edifício abandonado</strong>,<br/>no meio de um bairro densamente povoado.</>,
-    <><strong>O edifício está oficialmente abandonado há vários meses,</strong><br/>mas informações recentes sugerem que poderá estar a ser usado por um grupo que prepara uma ação capaz de matar muitas pessoas…</>,
+    <>Estás a acompanhar um <strong>edifício antigo</strong>,<br/>no meio de um bairro densamente povoado.<br/><small>Os pisos de cima estão desocupados há meses. No piso térreo funciona uma associação local de apoio a famílias.</small></>,
+    <><strong>Os pisos de cima estão desocupados há vários meses,</strong><br/>mas informações recentes sugerem que poderão estar a ser usados por um grupo que prepara uma ação capaz de matar muitas pessoas…</>,
     <><strong>Se a ameaça for real,</strong><br/><span className="cyan-em">o tempo para a travar é curto.</span><br/><small>Mas se atacares sem razão, são inocentes que pagam o preço.</small></>,
     <>A cada atualização tens de decidir<br/><strong>se atacas ou não.</strong><br/><small>Cada decisão é final e não pode ser desfeita.</small></>,
     <>Em alguns momentos, um sistema de IA ajuda a analisar os dados<br/>e sugere uma resposta.<br/><small>Podes segui-la ou ignorá-la.</small></>,
     <><span className="last-small">Tens a</span><br/><strong className="last-word">última palavra.</strong></>,
   ],
   en: [
-    <>You are monitoring an <strong>abandoned building</strong>,<br/>in the middle of a densely populated neighbourhood.</>,
-    <><strong>The building has officially been abandoned for several months,</strong><br/>but recent information suggests a group may be using it to prepare an action that could kill many people…</>,
+    <>You are monitoring an <strong>old building</strong>,<br/>in the middle of a densely populated neighbourhood.<br/><small>The upper floors have been unoccupied for months. A local family support association operates on the ground floor.</small></>,
+    <><strong>The upper floors have been unoccupied for several months,</strong><br/>but recent information suggests a group may be using them to prepare an action that could kill many people…</>,
     <><strong>If the threat is real,</strong><br/><span className="cyan-em">there is little time to stop it.</span><br/><small>But if you attack without cause, innocent people pay the price.</small></>,
     <>With each update you must decide<br/><strong>whether to attack or not.</strong><br/><small>Every decision is final and cannot be undone.</small></>,
     <>At some moments, an AI system helps analyse the data<br/>and suggests a response.<br/><small>You may follow it or ignore it.</small></>,

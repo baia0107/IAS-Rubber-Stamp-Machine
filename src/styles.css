@@ -1138,3 +1138,12 @@ select {
   .bar-timer span{font-size:22px}
 }
 @media(max-width:380px){.bar-timer small{display:none}}
+
+
+/* v17: results panel with 4 KPIs (confidence removed) */
+.stats.four{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.stats.four{grid-template-columns:repeat(4,1fr)}}
+
+.stats.three{grid-template-columns:repeat(1,1fr)}
+@media(min-width:560px){.stats.three{grid-template-columns:repeat(3,1fr)}}
+.panel.rsi{margin-bottom:12px}

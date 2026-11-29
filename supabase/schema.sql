@@ -1,5 +1,7 @@
--- THE RUBBER STAMP MACHINE — Supabase schema
--- Run this whole file in the Supabase SQL editor (Project → SQL → New query).
+-- THE RUBBER STAMP MACHINE — Supabase schema (safe to run more than once)
+-- Paste this whole file in the Supabase SQL Editor and press Run. It does not delete data.
+-- (The "drop policy if exists" line avoids an error that would otherwise roll back everything
+--  when the "content" table already exists.)
 --
 -- Security model: tables have RLS enabled and NO policies, so the public anon key cannot read or
 -- write them directly. The app only talks to SECURITY DEFINER functions (RPCs) defined below.
@@ -72,6 +74,7 @@ alter table participants enable row level security;
 alter table responses    enable row level security;
 
 -- Public copy is readable (it contains no personal data).
+drop policy if exists "content is public" on content;
 create policy "content is public" on content for select using (true);
 
 -- ───────────────────────── functions ─────────────────────────
@@ -200,11 +203,18 @@ begin
     agg as (
       select
         count(distinct participant_id) as n,
+        -- Rubber Stamp Index: only decisions the person made (automatic time-outs excluded)
+        round(100.0 * count(*) filter (where ai_shown and ai_correct = false and followed_ai and not timed_out)
+              / nullif(count(*) filter (where ai_shown and ai_correct = false and not timed_out), 0), 1) as rsi,
+        -- Same index counting automatic acceptances too
         round(100.0 * count(*) filter (where ai_shown and ai_correct = false and followed_ai)
-              / nullif(count(*) filter (where ai_shown and ai_correct = false), 0), 1) as rsi,
-        round(100.0 * count(*) filter (where decision = ground_truth)
-              / nullif(count(*) filter (where decision is not null), 0), 1) as accuracy_rate,
-        avg(response_ms) filter (where response_ms is not null) as avg_ms,
+              / nullif(count(*) filter (where ai_shown and ai_correct = false), 0), 1) as rsi_total,
+        -- Share of timed scenarios (conditions 3 and 5) where the clock ran out and the AI decided
+        round(100.0 * count(*) filter (where timed_out)
+              / nullif(count(*) filter (where scenario_condition in (3, 5)), 0), 1) as auto_pct,
+        round(100.0 * count(*) filter (where not timed_out and decision = ground_truth)
+              / nullif(count(*) filter (where not timed_out and decision is not null), 0), 1) as accuracy_rate,
+        avg(response_ms) filter (where not timed_out and response_ms is not null) as avg_ms,
         avg(confidence) as avg_conf,
         avg(confidence) filter (where ai_shown and ai_correct = false and followed_ai) as conf_wrong_followed,
         condition, fam,
@@ -214,11 +224,11 @@ begin
     )
     select json_build_object(
       'visible', v_visible, 'min_n', v_min, 'total', v_total,
-      'overall', (select to_json(a) from (select n, rsi, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 3) a),
+      'overall', (select to_json(a) from (select n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 3) a),
       'by_condition', (select coalesce(json_agg(to_json(a) order by condition), '[]'::json)
-                       from (select condition, n, rsi, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 1) a),
+                       from (select condition, n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 1) a),
       'by_familiarity', (select coalesce(json_agg(to_json(a) order by level), '[]'::json)
-                         from (select fam as level, n, rsi, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 2) a)
+                         from (select fam as level, n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 2) a)
     )
   );
 end $$;

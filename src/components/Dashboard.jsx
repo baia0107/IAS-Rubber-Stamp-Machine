@@ -6,11 +6,11 @@ import { fmtSecs } from '../lib.js';
 const f1 = (v) => (v == null ? '—' : Number(v).toFixed(1));
 const pctTxt = (v) => (v == null ? '—' : `${Number(v).toFixed(1)}%`);
 
-function Bar({ label, value, max = 100, color = 'var(--amber)', n, suffix = '%' }) {
+function Bar({ label, value, max = 100, color = 'var(--amber)', n, suffix = '%', extra }) {
   const w = value == null ? 0 : Math.min(100, (value / max) * 100);
   return (
     <div className="bar-row">
-      <div className="bar-label">{label}{n != null && <em> · n={n}</em>}</div>
+      <div className="bar-label">{label}{n != null && <em> · {n}</em>}{extra && <em> · {extra}</em>}</div>
       <div className="bar-track"><i style={{ width: `${w}%`, background: color }} /></div>
       <div className="bar-val">{value == null ? '—' : `${Number(value).toFixed(1)}${suffix}`}</div>
     </div>
@@ -63,14 +63,6 @@ export default function Dashboard({ s, lang, onBack }) {
 
       {data?.overall && (
         <>
-          <div className="stats five">
-            <Kpi label={d.total} value={data.total} />
-            <Kpi label={d.incorrect} value={pctTxt(data.overall.rsi)} accent="var(--red)" />
-            <Kpi label={d.accuracyRate} value={pctTxt(data.overall.accuracy_rate)} accent="var(--cyan)" />
-            <Kpi label={d.avgTime} value={data.overall.avg_ms != null ? `${fmtSecs(data.overall.avg_ms)} ${d.secs}` : '—'} />
-            <Kpi label={d.avgConf} value={data.overall.avg_conf != null ? `${f1(data.overall.avg_conf)}/5` : '—'} />
-          </div>
-
           <section className="panel rsi">
             <div>
               <div className="label">{d.rsi}</div>
@@ -79,14 +71,23 @@ export default function Dashboard({ s, lang, onBack }) {
             <div className="rsi-t">
               <p><strong>{d.rsiDef}</strong></p>
               <p className="muted small">{d.rsiNote}</p>
+              {data.overall.auto_pct != null && (
+                <p className="muted small">{d.autoLine(f1(data.overall.auto_pct))}{data.overall.rsi_total != null && <> {d.rsiTotalLine(f1(data.overall.rsi_total))}</>}</p>
+              )}
             </div>
           </section>
+
+          <div className="stats three">
+            <Kpi label={d.total} value={data.total} />
+            <Kpi label={d.accuracyRate} value={pctTxt(data.overall.accuracy_rate)} accent="var(--cyan)" />
+            <Kpi label={d.avgTime} value={data.overall.avg_ms != null ? `${fmtSecs(data.overall.avg_ms)} ${d.secs}` : '—'} />
+          </div>
 
           <section className="panel">
             <h3 className="h3">{d.byCond}</h3>
             <p className="muted small">{d.byCondSub}</p>
             {data.by_condition.map((c) => (
-              <Bar key={c.condition} label={labels[c.condition]} value={c.condition === 1 ? null : c.rsi} n={c.n} color={c.condition === 3 || c.condition === 5 ? 'var(--red)' : 'var(--amber)'} />
+              <Bar key={c.condition} label={labels[c.condition]} value={c.condition === 1 ? null : c.rsi} extra={c.auto_pct != null ? d.autoShort(f1(c.auto_pct)) : null} color={c.condition === 3 || c.condition === 5 ? 'var(--red)' : 'var(--amber)'} />
             ))}
           </section>
 
@@ -95,12 +96,8 @@ export default function Dashboard({ s, lang, onBack }) {
             <p className="muted small">{d.saidSub}</p>
             <div className="label sp">{d.saidFam} → {d.saidDid}</div>
             {data.by_familiarity.map((r) => (
-              <Bar key={r.level} label={`${r.level}/5`} value={r.rsi} n={r.n} color="var(--violet)" />
+              <Bar key={r.level} label={`${r.level}/5`} value={r.rsi} n={d.nPeople(r.n)} color="var(--violet)" />
             ))}
-            <div className="said-conf">
-              <div><span>{d.saidConf}</span><strong>{data.overall.conf_wrong_followed != null ? `${f1(data.overall.conf_wrong_followed)}/5` : '—'}</strong></div>
-              <small className="muted">{d.saidConfNote} ({f1(data.overall.avg_conf)}/5)</small>
-            </div>
           </section>
         </>
       )}

@@ -89,10 +89,7 @@ This version uses a within-participant counterbalanced design:
 - AI explanations appear only in explanation conditions;
 - the dashboard groups results by the condition actually shown for each scenario (`scenario_condition`).
 
-If Supabase was already deployed using the previous schema, run:
-`supabase/migration_v4_within_subject.sql`
-
-That migration clears old response rows because the old `flag / verify / dismiss` records are not compatible with the new binary decision model.
+The database changes of v4 and v5 are already included in `supabase/schema.sql` (the old `migration_v4` / `migration_v5` files were removed; they are in the Git history if ever needed). For a new or reset Supabase project, run `supabase/schema.sql` once in the SQL Editor; it is safe to run again.
 
 ## Updated immersive experiment version
 
@@ -120,7 +117,7 @@ No database migration is required for the new condition permutation: `scenario_c
 - Timed conditions use a persistent absolute start timestamp, so refreshing the page does not reset the 25-second countdown.
 - If the countdown reaches 00:00 without a manual choice, the AI recommendation is automatically recorded as the decision (`timed_out=true`).
 - The consequence shown is the consequence of that AI decision.
-- If Supabase is already deployed, run `supabase/migration_v5_timeout_ai.sql` so aggregate dashboard statistics also include these recorded timeout decisions.
+- Aggregate dashboard statistics already include these recorded timeout decisions (see `supabase/schema.sql`).
 
 ## Mobile layout v3
 - Compact single-screen scenario layout on phones.
@@ -142,3 +139,6 @@ No database migration is required for the new condition permutation: `scenario_c
 - Landing: main CTA is a filled orange button; "My results" / "Public results" / "Real-world cases" sit in a box below; the finished state is a green non-clickable badge.
 - Mobile scroll fix (v15): the scenario screen no longer uses a fixed-height inner scroll box (broke in WhatsApp/iOS/Samsung in-app browsers). It now scrolls as a normal page with a sticky ATTACK / DO NOT ATTACK bar at the bottom; phones in landscape get a compact two-column layout.
 - Countdown moved from the header into the sticky decision bar (just above ATTACK / DO NOT ATTACK), with a shrinking progress line.
+- v7: story rewritten (neutral building, ground floor used by an association, upper floors unoccupied; alerts are observations, not conclusions); alerts at +0 s / +5 s / +10 s with a 20 s limit; consent now states "18 or older"; two new areas (secondary/vocational education; retired/not working).
+- v7 metrics: the Rubber Stamp Index counts only decisions people made. Automatic time-outs are reported separately (`auto_pct`, share of timed scenarios where the clock ran out) and in a combined index (`rsi_total`). Re-run `supabase/schema.sql` (safe to repeat) to update `get_results()`.
+- Design note: the AI is right in scenarios 1 and 3 and wrong in 2, 4 and 5 (fixed per scenario, so a person sees 1 or 2 correct AI recommendations among the 4 scenarios with AI).

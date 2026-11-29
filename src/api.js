@@ -54,10 +54,18 @@ export function getToken() {
 }
 
 // ---------- remote (Supabase) ----------
+// Legacy keys (anon, "eyJ...") are JWTs and go in both headers. New publishable keys ("sb_publishable_...")
+// are not JWTs: sending them as a Bearer token makes Supabase answer 401, so they only go in `apikey`.
+function authHeaders() {
+  const h = { apikey: KEY, 'Content-Type': 'application/json' };
+  if (KEY && KEY.startsWith('eyJ')) h.Authorization = `Bearer ${KEY}`;
+  return h;
+}
+
 async function rpc(fn, args) {
   const r = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
-    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+    headers: authHeaders(),
     body: JSON.stringify(args),
   });
   if (!r.ok) throw new Error(`${fn}: ${r.status} ${await r.text()}`);
@@ -147,12 +155,17 @@ const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 function stats(rows) {
   const ai = rows.filter((r) => r.ai_shown);
   const wrong = ai.filter((r) => r.ai_correct === false);
+  const wrongChosen = wrong.filter((r) => !r.timed_out);
   const wrongFollowed = wrong.filter((r) => r.followed_ai);
+  const chosen = rows.filter((r) => !r.timed_out);
+  const timedRows = rows.filter((r) => r.condition === 3 || r.condition === 5);
   return {
     n: new Set(rows.map((r) => r.participant_id)).size,
-    rsi: pct(wrongFollowed.length, wrong.length),
-    accuracy_rate: pct(rows.filter((r) => r.decision === r.ground_truth).length, rows.filter((r) => r.decision).length),
-    avg_ms: mean(rows.filter((r) => r.response_ms != null).map((r) => r.response_ms)),
+    rsi: pct(wrongChosen.filter((r) => r.followed_ai).length, wrongChosen.length),
+    rsi_total: pct(wrongFollowed.length, wrong.length),
+    auto_pct: timedRows.length ? pct(timedRows.filter((r) => r.timed_out).length, timedRows.length) : null,
+    accuracy_rate: pct(chosen.filter((r) => r.decision === r.ground_truth).length, chosen.filter((r) => r.decision).length),
+    avg_ms: mean(chosen.filter((r) => r.response_ms != null).map((r) => r.response_ms)),
     avg_conf: mean(rows.filter((r) => r.confidence != null).map((r) => r.confidence)),
     conf_wrong_followed: mean(wrongFollowed.filter((r) => r.confidence != null).map((r) => r.confidence)),
   };
