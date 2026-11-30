@@ -20,7 +20,7 @@ export default function App(){
   const loadProgress=()=>loadJSON('rsm_progress');
   const personal=()=>loadJSON('rsm_personal_results');
 
-  useEffect(()=>{document.documentElement.lang=lang==='pt'?'pt-PT':'en';store.set('rsm_lang',lang)},[lang]);
+  useEffect(()=>{document.documentElement.lang=lang==='pt'?'pt-PT':'en';document.title=s.landing.title;store.set('rsm_lang',lang)},[lang,s.landing.title]);
   useEffect(()=>{const onHash=()=>setShowDash(window.location.hash==='#/results');window.addEventListener('hashchange',onHash);return()=>window.removeEventListener('hashchange',onHash)},[]);
   useEffect(()=>{(async()=>{token.current=getToken();const savedOrder=loadJSON('rsm_condition_order')||makeConditionOrder(token.current);setConditionOrder(savedOrder);store.set('rsm_condition_order',JSON.stringify(savedOrder));try{const st=await getStatus(token.current);if(st.condition){const o=orderFrom(st.condition);setConditionOrder(o);store.set('rsm_condition_order',JSON.stringify(o))}if(st.completed){setCompleted(true);return setStep('landing')}if(st.exists){const pr=loadProgress();const j=await joinParticipant(token.current,lang);if(j.completed){setCompleted(true);return setStep('landing')}if(pr&&pr.step&&pr.step!=='landing'){setProfile(pr.profile||{});setAnswers(pr.answers||[]);setIdx(pr.idx||0);return setStep(pr.step)}}else if(st.open===false)return setStep('closed')}catch{}setStep('landing')})()},[]);
   const persist=useCallback(patch=>{const cur=loadProgress()||{};store.set('rsm_progress',JSON.stringify({...cur,...patch}))},[]);

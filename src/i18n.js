@@ -6,6 +6,8 @@ export const S = {
     retry: 'Try again',
     errorConn: 'Could not connect. Please check your connection and try again.',
     landing: {
+      eyebrow: 'LIVE DECISION REVIEW · SIMULATION',
+      title: 'THE RUBBER STAMP MACHINE',
       sub: 'Explore how AI can influence human decision-making in military contexts, under pressure and uncertainty.',
       ind: ['~5 minutes', '5 scenarios', 'Anonymous participation'],
       cta: 'START SIMULATION',
@@ -210,11 +212,13 @@ export const S = {
   },
 
   pt: {
-    brand: 'THE RUBBER STAMP MACHINE',
+    brand: 'A MÁQUINA DO CARIMBO',
     loading: 'A carregar…',
     retry: 'Tentar novamente',
     errorConn: 'Não foi possível ligar. Verifica a tua ligação e tenta novamente.',
     landing: {
+      eyebrow: 'ANÁLISE DE DECISÕES EM TEMPO REAL · SIMULAÇÃO',
+      title: 'A MÁQUINA DO CARIMBO',
       sub: 'Explora como a IA pode influenciar decisões humanas em contextos militares, sob pressão e incerteza.',
       ind: ['~5 minutos', '5 cenários', 'Participação anónima'],
       cta: 'INICIAR SIMULAÇÃO',

@@ -46,8 +46,8 @@ export const DECISION_COLOR = { investigate: 'var(--attack)', dismiss: 'var(--cy
 
 export function Landing({ s, onStart, onResults, onCases, onPersonal, busy, error, completed, hasPersonal }) {
   return <main className="page landing"><div className="landing-inner">
-    <div className="eyebrow"><span className="dot" /> LIVE DECISION REVIEW · SIMULATION</div>
-    <h1 className="title">THE RUBBER<br/>STAMP MACHINE</h1>
+    <div className="eyebrow"><span className="dot" /> {s.landing.eyebrow}</div>
+    <h1 className="title">{s.landing.title}</h1>
     <p className="lead">{s.landing.sub}</p>
     <ul className="indicators">{s.landing.ind.map((t,i)=><li key={i}><Icon name={['clock','investigate','check'][i]} size={16}/>{t}</li>)}</ul>
     {completed ? <><div className="done-badge"><Icon name="check" size={18}/>{s.landing.doneCta}</div><p className="fine">{s.landing.doneText}</p></> : <><button className="btn cta big" onClick={onStart} disabled={busy}>{busy?s.loading:s.landing.cta}</button>{error&&<p className="error">{s.errorConn}</p>}<p className="fine">{s.landing.note}</p></>}
