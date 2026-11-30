@@ -67,7 +67,7 @@ export const S = {
         'This is an academic study for a Master’s course in Artificial Intelligence and Society. Participation is voluntary and you may stop at any time by closing the page.',
         'We do not collect your name, email, phone number or exact location. Your answers are linked only to a random anonymous code generated on your device.',
         'That code is stored in your browser so that the same device cannot complete the simulation twice, and so that reloading the page does not restart it. It cannot be used to identify you.',
-        'We record your demographic answers, your decisions, response times and confidence ratings. Results are analysed in aggregate and may appear in a public dashboard and in the course report.',
+        'We record your demographic answers, your decisions and response times. Results are analysed in aggregate and may appear in a public dashboard and in the course report.',
         'The scenarios are entirely fictional. No real operations, people or places are depicted. The simulation includes abstract life-or-death decision scenarios and references to civilian harm, without graphic imagery.',
       ],
       cta: 'CONTINUE',
@@ -212,13 +212,13 @@ export const S = {
   },
 
   pt: {
-    brand: 'A MÁQUINA DO CARIMBO',
+    brand: 'A Última Assinatura',
     loading: 'A carregar…',
     retry: 'Tentar novamente',
     errorConn: 'Não foi possível ligar. Verifica a tua ligação e tenta novamente.',
     landing: {
       eyebrow: 'ANÁLISE DE DECISÕES EM TEMPO REAL · SIMULAÇÃO',
-      title: 'A MÁQUINA DO CARIMBO',
+      title: 'A Última Assinatura',
       sub: 'Explora como a IA pode influenciar decisões humanas em contextos militares, sob pressão e incerteza.',
       ind: ['~5 minutos', '5 cenários', 'Participação anónima'],
       cta: 'INICIAR SIMULAÇÃO',
@@ -278,7 +278,7 @@ export const S = {
         'Este é um estudo académico no âmbito de uma unidade curricular de Mestrado em Inteligência Artificial e Sociedade. A participação é voluntária e podes parar a qualquer momento fechando a página.',
         'Não recolhemos o teu nome, email, número de telemóvel nem localização exata. As tuas respostas ficam associadas apenas a um código anónimo aleatório gerado no teu dispositivo.',
         'Esse código é guardado no teu navegador para que o mesmo dispositivo não complete a simulação duas vezes e para que recarregar a página não a reinicie. Não permite identificar-te.',
-        'Registamos as tuas respostas demográficas, as tuas decisões, os tempos de resposta e os níveis de confiança. Os resultados são analisados de forma agregada e podem surgir num painel público e no relatório da unidade curricular.',
+        'Registamos as tuas respostas demográficas, as tuas decisões e os tempos de resposta. Os resultados são analisados de forma agregada e podem surgir num painel público e no relatório da unidade curricular.',
         'Os cenários são totalmente fictícios. Não são retratadas operações, pessoas ou locais reais. A simulação inclui decisões abstratas de vida ou morte e referências a danos em civis, sem imagens gráficas.',
       ],
       cta: 'CONTINUAR',
