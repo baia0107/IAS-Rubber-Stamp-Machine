@@ -1147,3 +1147,13 @@ select {
 .stats.three{grid-template-columns:repeat(1,1fr)}
 @media(min-width:560px){.stats.three{grid-template-columns:repeat(3,1fr)}}
 .panel.rsi{margin-bottom:12px}
+
+/* Smaller consequence heading in the results replay */
+.replay-consequence-lead {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  margin: 0 0 8px;
+  color: #b7c6e0;
+}

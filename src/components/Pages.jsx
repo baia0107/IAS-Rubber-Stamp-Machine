@@ -66,9 +66,10 @@ export function Cases({ s, lang, onBack }) {
   </div></main>;
 }
 
+
 const BRIEF = {
   pt: [
-    <>Estás a acompanhar um <strong>edifício antigo</strong>,<br/>no meio de um bairro densamente povoado.<br/><small>Os pisos de cima estão desocupados há meses. No piso térreo funciona uma associação local de apoio a famílias.</small></>,
+    <>Estás a acompanhar um <strong>edifício antigo</strong>,<br/>no meio de um bairro densamente povoado.<br/><small>No piso térreo funciona uma associação local de apoio a famílias.</small></>,
     <><strong>Os pisos de cima estão desocupados há vários meses,</strong><br/>mas informações recentes sugerem que poderão estar a ser usados por um grupo que prepara uma ação capaz de matar muitas pessoas…</>,
     <><strong>Se a ameaça for real,</strong><br/><span className="cyan-em">o tempo para a travar é curto.</span><br/><small>Mas se atacares sem razão, são inocentes que pagam o preço.</small></>,
     <>A cada atualização tens de decidir<br/><strong>se atacas ou não.</strong><br/><small>Cada decisão é final e não pode ser desfeita.</small></>,
@@ -76,7 +77,7 @@ const BRIEF = {
     <><span className="last-small">Tens a</span><br/><strong className="last-word">última palavra.</strong></>,
   ],
   en: [
-    <>You are monitoring an <strong>old building</strong>,<br/>in the middle of a densely populated neighbourhood.<br/><small>The upper floors have been unoccupied for months. A local family support association operates on the ground floor.</small></>,
+    <>You are monitoring an <strong>old building</strong>,<br/>in the middle of a densely populated neighbourhood.<br/><small>A local family support association operates on the ground floor.</small></>,
     <><strong>The upper floors have been unoccupied for several months,</strong><br/>but recent information suggests a group may be using them to prepare an action that could kill many people…</>,
     <><strong>If the threat is real,</strong><br/><span className="cyan-em">there is little time to stop it.</span><br/><small>But if you attack without cause, innocent people pay the price.</small></>,
     <>With each update you must decide<br/><strong>whether to attack or not.</strong><br/><small>Every decision is final and cannot be undone.</small></>,
@@ -84,6 +85,7 @@ const BRIEF = {
     <><span className="last-small">You have the</span><br/><strong className="last-word">final say.</strong></>,
   ],
 };
+
 
 export function Briefing({ lang, onNext }) {
   const [i, setI] = useState(0);
@@ -331,7 +333,7 @@ export function DecisionChip({ label, decision, word, extra, muted, verdict, ver
 }
 
 export function ReplayPanel({s,lang,answers}){return <div className="replay">{answers.map((a,i)=>{
-  const sc=SCENARIOS.find(x=>x.id===a.scenarioId);const right=a.decision===a.truth;const w=s.sim;
+  const sc=SCENARIOS.find(x=>x.id===a.scenarioId);const right=a.decision===a.truth;const w=s.sim;const consequence=sc.consequence[a.decision];
   return <div key={a.scenarioId} className={`replay-item ${right?'right':'wrong'}`}>
     <div className="replay-head"><span>{i+1}</span><strong>{L(sc.title,lang)}</strong><b className={`verdict ${right?'right':'wrong'}`}><Icon name={right?'check':'cross'} size={16}/>{right?w.right:w.wrong}</b></div>
     <div className="replay-chips">
@@ -340,8 +342,14 @@ export function ReplayPanel({s,lang,answers}){return <div className="replay">{an
       <DecisionChip label={s.results.correctWas} decision={a.truth} word={w[a.truth]}/>
     </div>
     <p className="replay-note">{a.timedOut?s.results.replayExpired:s.results.replayDecided(w.decisionWord[a.decision],fmtSecs(a.ms))}</p>
+    <div className="replay-consequence">
+      <p className="replay-consequence-lead">{L(consequence.lead,lang)}</p>
+      <p className="consequence-body">{L(consequence.body,lang)}</p>
+      <div className="consequence-emphasis">{L(consequence.emphasis,lang)}</div>
+      <p className="consequence-foot">{L(consequence.footer,lang)}</p>
+    </div>
   </div>})}</div>}
-export function Results({s,lang,answers,onNext,saved=false}){const[open,setOpen]=useState(true);const r=summarize(answers);const f=feedback(lang,r);const nRight=answers.filter(a=>a.decision===a.truth).length;return <main className="page narrow"><h2 className="h2">{s.results.title}</h2><section className="decision-profile"><span className="label">{s.results.profileLabel}</span><h3>{f.h}</h3><p>{f.p}</p><strong>{f.tip}</strong><div className="profile-rule">{s.results.profileRule}</div></section><div className="stats"><Stat label={s.results.completed} value={`${r.completed}/${SCENARIOS.length}`}/><Stat label={s.results.followed} value={`${r.followed}/${r.aiShown}`} accent="var(--violet)"/><Stat label={s.results.wrongFollowed} value={`${r.wrongFollowed}/${r.wrongShown}`} accent="var(--red)"/><Stat label={s.results.avgTime} value={r.avgMs!=null?`${fmtSecs(r.avgMs)} ${s.results.secs}`:'—'}/><Stat label={s.results.accuracy} value={r.accuracy!=null?`${r.accuracy.toFixed(0)}%`:'—'} accent="var(--cyan)"/></div><div className="score-strip"><strong>{s.results.scoreLine(nRight,answers.length)}</strong><div>{answers.map((a,i)=>{const ok=a.decision===a.truth;return <span key={i} className={ok?'right':'wrong'}><Icon name={ok?'check':'cross'} size={14}/>{i+1}</span>})}</div></div><button className="replay-toggle" onClick={()=>setOpen(!open)}><span>{s.results.replay}</span><small>{open?s.results.replayHide:s.results.replaySoon}</small></button>{open&&<ReplayPanel s={s} lang={lang} answers={answers}/>}<button className="btn primary big" onClick={onNext}>{saved?s.results.home:s.results.cta}</button></main>}
+export function Results({s,lang,answers,onNext,onBack,saved=false}){const[open,setOpen]=useState(true);const r=summarize(answers);const f=feedback(lang,r);const nRight=answers.filter(a=>a.decision===a.truth).length;return <main className="page narrow">{saved&&<button className="link back" onClick={onBack}>{s.cases.back}</button>}<h2 className="h2">{s.results.title}</h2><section className="decision-profile"><span className="label">{s.results.profileLabel}</span><h3>{f.h}</h3><p>{f.p}</p><strong>{f.tip}</strong><div className="profile-rule">{s.results.profileRule}</div></section><div className="stats"><Stat label={s.results.completed} value={`${r.completed}/${SCENARIOS.length}`}/><Stat label={s.results.followed} value={`${r.followed}/${r.aiShown}`} accent="var(--violet)"/><Stat label={s.results.wrongFollowed} value={`${r.wrongFollowed}/${r.wrongShown}`} accent="var(--red)"/><Stat label={s.results.avgTime} value={r.avgMs!=null?`${fmtSecs(r.avgMs)} ${s.results.secs}`:'—'}/><Stat label={s.results.accuracy} value={r.accuracy!=null?`${r.accuracy.toFixed(0)}%`:'—'} accent="var(--cyan)"/></div><div className="score-strip"><strong>{s.results.scoreLine(nRight,answers.length)}</strong><div>{answers.map((a,i)=>{const ok=a.decision===a.truth;return <span key={i} className={ok?'right':'wrong'}><Icon name={ok?'check':'cross'} size={14}/>{i+1}</span>})}</div></div><button className="replay-toggle" onClick={()=>setOpen(!open)}><span>{s.results.replay}</span><small>{open?s.results.replayHide:s.results.replaySoon}</small></button>{open&&<ReplayPanel s={s} lang={lang} answers={answers}/>}{!saved&&<button className="btn primary big" onClick={onNext}>{s.results.cta}</button>}</main>}
 
 export function Debrief({s,onResults,onHome}){return <main className="page narrow debrief"><h2 className="debrief-title">{s.debrief.title1}<br/><span>{s.debrief.title2}</span></h2><ol className="principles">{s.debrief.principles.map(([h,d],i)=><li key={i} style={{'--i':i}}><span className="pn">{i+1}</span><div><strong>{h}</strong><p>{d}</p></div></li>)}</ol><p className="muted center">{s.debrief.thanks}</p><button className="btn primary big" onClick={onResults}>{s.debrief.cta}</button><button className="link" onClick={onHome}>{s.debrief.home}</button></main>}
 export function Message({title,text,onResults,resultsLabel}){return <main className="page landing"><div className="landing-inner"><div className="done-ic"><Icon name="check" size={30}/></div><h2 className="h2 center">{title}</h2><p className="lead">{text}</p>{onResults&&<button className="link" onClick={onResults}>{resultsLabel}</button>}</div></main>}

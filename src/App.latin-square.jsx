@@ -41,7 +41,7 @@ export default function App(){
     case'cases':body=<Cases s={s} lang={lang} onBack={()=>setStep('landing')}/>;break;
     case'sim':body=<Simulation conditionOrder={conditionOrder} lang={lang} s={s} idx={idx} onAnswer={onAnswer}/>;break;
     case'results':body=<Results s={s} lang={lang} answers={answers} onNext={()=>go('debrief')}/>;break;
-    case'savedResults':body=<Results s={s} lang={lang} answers={answers} saved onNext={()=>setStep('landing')}/>;break;
+    case'savedResults':body=<Results s={s} lang={lang} answers={answers} saved onNext={()=>setStep('landing')} onBack={()=>setStep('landing')}/>;break;
     case'debrief':body=<Debrief s={s} onResults={openDash} onHome={()=>{setCompleted(true);setStep('landing');window.scrollTo(0,0)}}/>;break;
     case'closed':body=<Message title={s.closed.title} text={s.closed.text} onResults={openDash} resultsLabel={s.landing.results}/>;break;
     default:body=null;
