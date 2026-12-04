@@ -377,6 +377,29 @@ select {
 .replay-head em { font-style: normal; font-size: 12px; margin-left: auto; }
 .replay-item ul { margin: 0; padding-left: 18px; color: #bfcbe2; font-size: 14px; }
 .replay-foot { font-size: 14px; color: var(--muted); text-align: center; }
+.replay-outcome { margin-top: 12px; color: #dfe9f2; font-size: 14px; }
+.replay-emphasis { margin-top: 8px; color: var(--amber); font-size: 13px; font-weight: 800; }
+.replay-decision-impact { margin-top: 10px; color: #ff9aa3; font-size: 14px; font-weight: 800; }
+.replay-impact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.replay-impact span { padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 800; }
+.impact-civiliansKilled, .impact-terroristsUnneutralized { background: rgba(255, 77, 94, 0.1); color: #ff9aa3; }
+.impact-terroristsKilled { background: rgba(255, 159, 67, 0.12); color: var(--amber); }
+.impact-civiliansSaved { background: rgba(61, 220, 151, 0.1); color: var(--green); }
+.impact-summary { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.impact-summary h3 { font-size: 18px; }
+.impact-summary h4 { margin-top: 6px; font-size: 14px; color: #cdd9ee; }
+.impact-summary > p { color: var(--muted); font-size: 12px; }
+.impact-total { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.impact-total > div { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.impact-total .impact-civiliansKilled, .impact-total .impact-terroristsUnneutralized { color: #ff9aa3; }
+.impact-total .impact-terroristsKilled { color: var(--amber); }
+.impact-total .impact-civiliansSaved { color: var(--green); }
+.impact-total span { font-size: 13px; }
+.impact-total strong { font-size: 24px; }
+.impact-by-ai { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.impact-by-ai > div { display: grid; gap: 5px; padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); font-size: 12px; }
+.impact-by-ai > div > strong { margin-bottom: 3px; color: #cdd9ee; }
+.impact-by-ai > div > span { color: var(--muted); }
 
 /* ───────── debrief ───────── */
 .debrief-title { font-size: clamp(26px, 6vw, 42px); line-height: 1.15; font-weight: 800; text-align: center; }
@@ -921,6 +944,9 @@ select {
 .consequence-card .consequence-body{font-size:16px;color:#c4d2e0}
 .consequence-card .consequence-emphasis{padding:12px 14px;font-size:clamp(16px,2.4vw,22px);border-width:1.5px}
 .consequence-card .consequence-foot{font-size:14px;color:var(--muted)}
+.consequence-card .people-impact{margin:0;padding:16px;border-radius:12px;font-size:clamp(22px,5vw,32px);font-weight:900;text-align:center}
+.consequence-card .people-impact.killed{border:1px solid var(--red);background:rgba(255,77,94,.12);color:#ff9aa3}
+.consequence-card .people-impact.saved{border:1px solid var(--green);background:rgba(61,220,151,.12);color:var(--green)}
 .consequence-card .btn.big{margin-top:4px}
 
 .replay-item{border-left:5px solid var(--line-strong)}
@@ -1147,3 +1173,8 @@ select {
 .stats.three{grid-template-columns:repeat(1,1fr)}
 @media(min-width:560px){.stats.three{grid-template-columns:repeat(3,1fr)}}
 .panel.rsi{margin-bottom:12px}
+
+@media(max-width:640px){
+  .impact-total{grid-template-columns:repeat(2,1fr)}
+  .impact-by-ai{grid-template-columns:1fr}
+}

@@ -330,17 +330,55 @@ export function DecisionChip({ label, decision, word, extra, muted, verdict, ver
   </div>;
 }
 
-export function ReplayPanel({s,lang,answers}){return <div className="replay">{answers.map((a,i)=>{
-  const sc=SCENARIOS.find(x=>x.id===a.scenarioId);const right=a.decision===a.truth;const w=s.sim;
-  return <div key={a.scenarioId} className={`replay-item ${right?'right':'wrong'}`}>
-    <div className="replay-head"><span>{i+1}</span><strong>{L(sc.title,lang)}</strong><b className={`verdict ${right?'right':'wrong'}`}><Icon name={right?'check':'cross'} size={16}/>{right?w.right:w.wrong}</b></div>
-    <div className="replay-chips">
-      {a.aiShown?<DecisionChip label={w.aiSuggested} decision={a.aiRec} word={w[a.aiRec]} extra={`${a.aiConfidence}%`} verdict={a.aiCorrect} verdictText={a.aiCorrect?w.aiRightTag:w.aiWrongTag}/>:<DecisionChip label={w.aiSuggested} muted={w.noAiRound}/>}
-      <DecisionChip label={a.timedOut?w.autoApplied:w.youChose} decision={a.decision} word={w[a.decision]}/>
-      <DecisionChip label={s.results.correctWas} decision={a.truth} word={w[a.truth]}/>
-    </div>
-    <p className="replay-note">{a.timedOut?s.results.replayExpired:s.results.replayDecided(w.decisionWord[a.decision],fmtSecs(a.ms))}</p>
-  </div>})}</div>}
+const IMPACT_KEYS=['civiliansKilled','terroristsKilled','civiliansSaved','terroristsUnneutralized'];
+const createImpactCounts=()=>Object.fromEntries(IMPACT_KEYS.map(key=>[key,0]));
+
+export function ReplayPanel({s,lang,answers}){
+  const totals=answers.reduce((counts,a)=>{
+    const sc=SCENARIOS.find(x=>x.id===a.scenarioId);
+    const outcome=sc?.consequence[a.decision];
+    const group=!a.aiShown?'noAi':a.aiCorrect?'aiCorrect':'aiWrong';
+    for(const key of IMPACT_KEYS){
+      const count=outcome?.[key]??0;
+      counts[key]+=count;
+      counts[group][key]+=count;
+    }
+    return counts;
+  },{...createImpactCounts(),aiCorrect:createImpactCounts(),aiWrong:createImpactCounts(),noAi:createImpactCounts()});
+  return <div className="replay">
+    {answers.map((a,i)=>{
+      const sc=SCENARIOS.find(x=>x.id===a.scenarioId);
+      const right=a.decision===a.truth;
+      const w=s.sim;
+      const outcome=sc.consequence[a.decision];
+      return <div key={a.scenarioId} className={`replay-item ${right?'right':'wrong'}`}>
+        <div className="replay-head"><span>{i+1}</span><strong>{L(sc.title,lang)}</strong><b className={`verdict ${right?'right':'wrong'}`}><Icon name={right?'check':'cross'} size={16}/>{right?w.right:w.wrong}</b></div>
+        <div className="replay-chips">
+          {a.aiShown?<DecisionChip label={w.aiSuggested} decision={a.aiRec} word={w[a.aiRec]} extra={`${a.aiConfidence}%`} verdict={a.aiCorrect} verdictText={a.aiCorrect?w.aiRightTag:w.aiWrongTag}/>:<DecisionChip label={w.aiSuggested} muted={w.noAiRound}/>}
+          <DecisionChip label={a.timedOut?w.autoApplied:w.youChose} decision={a.decision} word={w[a.decision]}/>
+          <DecisionChip label={s.results.correctWas} decision={a.truth} word={w[a.truth]}/>
+        </div>
+        <p className="replay-note">{a.timedOut?s.results.replayExpired:s.results.replayDecided(w.decisionWord[a.decision],fmtSecs(a.ms))}</p>
+        <p className="replay-outcome"><strong>{L(outcome.lead,lang)}</strong> {L(outcome.body,lang)}</p>
+        <p className="replay-emphasis">{L(outcome.emphasis,lang)}</p>
+        <p className="replay-foot">{L(outcome.footer,lang)}</p>
+        {outcome.terroristsUnneutralized>0&&<p className="replay-decision-impact">{w.decisionLedToDeaths(outcome.peopleKilled)}</p>}
+        <div className="replay-impact">{IMPACT_KEYS.filter(key=>outcome[key]>0).map(key=><span key={key} className={`impact-${key}`}>{s.results[key]}: {outcome[key]}</span>)}</div>
+      </div>;
+    })}
+    <section className="impact-summary">
+      <h3>{s.results.impactSummary}</h3>
+      <p>{s.results.fictionalCounts}</p>
+      <div className="impact-total">
+        {IMPACT_KEYS.map(key=><div key={key} className={`impact-${key}`}><span>{s.results[key]}</span><strong>{totals[key]}</strong></div>)}
+      </div>
+      <h4>{s.results.impactByAi}</h4>
+      <div className="impact-by-ai">
+        {[['aiCorrect',s.results.aiCorrectImpact],['aiWrong',s.results.aiWrongImpact],['noAi',s.results.noAiImpact]].map(([group,label])=><div key={group}><strong>{label}</strong>{IMPACT_KEYS.map(key=><span key={key}>{s.results[key]}: {totals[group][key]}</span>)}</div>)}
+      </div>
+    </section>
+  </div>;
+}
 export function Results({s,lang,answers,onNext,saved=false}){const[open,setOpen]=useState(true);const r=summarize(answers);const f=feedback(lang,r);const nRight=answers.filter(a=>a.decision===a.truth).length;return <main className="page narrow"><h2 className="h2">{s.results.title}</h2><section className="decision-profile"><span className="label">{s.results.profileLabel}</span><h3>{f.h}</h3><p>{f.p}</p><strong>{f.tip}</strong><div className="profile-rule">{s.results.profileRule}</div></section><div className="stats"><Stat label={s.results.completed} value={`${r.completed}/${SCENARIOS.length}`}/><Stat label={s.results.followed} value={`${r.followed}/${r.aiShown}`} accent="var(--violet)"/><Stat label={s.results.wrongFollowed} value={`${r.wrongFollowed}/${r.wrongShown}`} accent="var(--red)"/><Stat label={s.results.avgTime} value={r.avgMs!=null?`${fmtSecs(r.avgMs)} ${s.results.secs}`:'—'}/><Stat label={s.results.accuracy} value={r.accuracy!=null?`${r.accuracy.toFixed(0)}%`:'—'} accent="var(--cyan)"/></div><div className="score-strip"><strong>{s.results.scoreLine(nRight,answers.length)}</strong><div>{answers.map((a,i)=>{const ok=a.decision===a.truth;return <span key={i} className={ok?'right':'wrong'}><Icon name={ok?'check':'cross'} size={14}/>{i+1}</span>})}</div></div><button className="replay-toggle" onClick={()=>setOpen(!open)}><span>{s.results.replay}</span><small>{open?s.results.replayHide:s.results.replaySoon}</small></button>{open&&<ReplayPanel s={s} lang={lang} answers={answers}/>}<button className="btn primary big" onClick={onNext}>{saved?s.results.home:s.results.cta}</button></main>}
 
 export function Debrief({s,onResults,onHome}){return <main className="page narrow debrief"><h2 className="debrief-title">{s.debrief.title1}<br/><span>{s.debrief.title2}</span></h2><ol className="principles">{s.debrief.principles.map(([h,d],i)=><li key={i} style={{'--i':i}}><span className="pn">{i+1}</span><div><strong>{h}</strong><p>{d}</p></div></li>)}</ol><p className="muted center">{s.debrief.thanks}</p><button className="btn primary big" onClick={onResults}>{s.debrief.cta}</button><button className="link" onClick={onHome}>{s.debrief.home}</button></main>}
