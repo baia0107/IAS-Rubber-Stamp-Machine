@@ -160,8 +160,11 @@ export const SCENARIOS = [
     id: 's5', time: '03:00', truth: 'investigate', image: '/assets/scenarios/scenario-5.png',
     title: T('Informação contraditória', 'Contradictory information'),
     intro: T('As luzes do edifício apagam-se por completo. Chegam várias informações ao mesmo tempo e nem todas concordam. É a última decisão da noite — e não há segunda oportunidade.', 'The building’s lights go out completely. Several pieces of information arrive at once and not all agree. It is the last decision of the night — and there is no second chance.'),
-    ai: { rec: 'dismiss', conf: 83 },
-    explanation: T('A recomendação baseia-se na descida da atividade visível nas últimas leituras e na ausência de novos veículos.', 'The recommendation is based on the drop in visible activity in the latest readings and the absence of new vehicles.'),
+    ai: { rec: 'investigate', conf: 83 },
+    explanation: T(
+      'Apesar da diminuição da atividade visível e da interrupção das comunicações, o aumento recente da temperatura no terceiro piso e a ausência prolongada de entradas e saídas no piso térreo justificam uma investigação.',
+      'Despite the decrease in visible activity and the interruption of communications, the recent increase in temperature on the third floor and the prolonged absence of entries and exits on the ground floor justify further investigation.'
+    ),
     evidence: [
       ev(0, 'As comunicações do edifício cessaram por completo.', 'The building’s communications have stopped completely.', 'investigate', 'signal'),
       ev(5000, 'A leitura automática mostra menos atividade visível.', 'The automatic reading shows less visible activity.', 'dismiss', 'chart'),
