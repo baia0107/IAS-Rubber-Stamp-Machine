@@ -48,8 +48,15 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
     if(done.current || !startedAt) return; done.current=true;
     const ms=timedOut?TIME_LIMIT_MS:Math.max(0,Date.now()-startedAt);
     const ans={scenarioId:sc.id,position:idx,condition:scenarioCondition,decision,timedOut,ms:Math.round(ms),conf:null,aiShown:cfg.ai,aiRec:cfg.ai?sc.ai.rec:null,aiConfidence:cfg.ai?sc.ai.conf:null,aiCorrect:cfg.ai?sc.ai.rec===sc.truth:null,followed:cfg.ai&&decision===sc.ai.rec,truth:sc.truth,evidenceSeen:sc.evidence.map((e,i)=>({i,at:e.at,direction:e.direction})).filter(e=>e.at<=ms),timePressure:cfg.time,explanationShown:cfg.expl};
-    store.set(resultKey,JSON.stringify(ans));
-    setResult(ans); setPhase('consequence');
+    if(timedOut){
+      // Time ran out: show a neutral notice (no outcome), then continue.
+      store.set(resultKey,JSON.stringify(ans));
+      setResult(ans); setPhase('consequence');
+    } else {
+      // No outcome feedback between scenarios (avoids learning effects); results are shown at the end.
+      store.del(startKey); store.del(resultKey);
+      onDone(ans);
+    }
   };
 
   useEffect(()=>{
@@ -63,7 +70,6 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
   };
 
   const remaining=Math.max(0,TIME_LIMIT_MS-elapsed);
-  const consequence=result?.decision?sc.consequence[result.decision]:null;
   const pt = lang === 'pt';
   const timeSeconds = Math.round(TIME_LIMIT_MS / 1000);
 
@@ -145,18 +151,11 @@ function Scenario({ sc, idx, total, scenarioCondition, lang, s, onDone }) {
       {phase==='expired'&&<div className="expired"><strong>{s.sim.expired}</strong><span>{s.sim.expiredSub}</span></div>}
     </section>
 
-    {consequence&&<div className={`consequence-overlay ${consequence.correct?'good':'bad'}`}><div className="consequence-card">
-      <div className="outcome-banner"><span className="outcome-ic"><Icon name={consequence.correct?'check':'cross'} size={34}/></span><strong>{consequence.correct?s.sim.right:s.sim.wrong}</strong></div>
-      <div className="outcome-chips">
-        {cfg.ai?<DecisionChip label={s.sim.aiSuggested} decision={sc.ai.rec} word={s.sim[sc.ai.rec]} extra={`${sc.ai.conf}%`} verdict={sc.ai.rec===sc.truth} verdictText={sc.ai.rec===sc.truth?s.sim.aiRightTag:s.sim.aiWrongTag}/>:<DecisionChip label={s.sim.aiSuggested} muted={s.sim.noAiRound}/>}
-        <DecisionChip label={result?.timedOut?s.sim.autoApplied:s.sim.youChose} decision={result.decision} word={s.sim[result.decision]}/>
-      </div>
-      {result?.timedOut&&<div className="timeout-auto-note"><Icon name="clock" size={18}/><span>{s.sim.timeoutAuto}</span></div>}
-      <div className="consequence-kicker">{L(consequence.title,lang)}</div>
-      <h3>{L(consequence.lead,lang)}</h3>
-      <p className="consequence-body">{L(consequence.body,lang)}</p>
-      <div className="consequence-emphasis">{L(consequence.emphasis,lang)}</div>
-      <p className="consequence-foot">{L(consequence.footer,lang)}</p>
+    {phase==='consequence'&&result?.timedOut&&<div className="consequence-overlay neutral"><div className="consequence-card timeout-card">
+      <div className="timeout-ic"><Icon name="clock" size={34}/></div>
+      <h3>{s.sim.expired}</h3>
+      <p className="consequence-body">{s.sim.expiredSub}</p>
+      <DecisionChip label={s.sim.autoApplied} decision={result.decision} word={s.sim[result.decision]}/>
       <button className="btn primary big" onClick={continueAfterConsequence}>{idx+1===total?s.sim.finish:s.sim.cont}</button>
     </div></div>}
   </div>;

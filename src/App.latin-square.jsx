@@ -28,12 +28,14 @@ export default function App(){
   const start=async()=>{setBusy(true);setError(false);try{const j=await joinParticipant(token.current,lang);if(j.closed)return setStep('closed');if(j.completed){setCompleted(true);return setStep('landing')}const order=j.condition?orderFrom(j.condition):makeConditionOrder(token.current);setConditionOrder(order);store.set('rsm_condition_order',JSON.stringify(order));go('profile')}catch{setError(true)}finally{setBusy(false)}};
   const patchProfile=p=>{const next={...profile,...p};setProfile(next);persist({profile:next})};
   const submitProfile=()=>{saveProfile(token.current,{consent:!!profile.consent,age_range:profile.age_range,gender:profile.gender||null,occupation:profile.occupation||null,ai_familiarity:profile.ai_familiarity,heard_before:null,knew_military:null,lang});go('briefing')};
-  const onAnswer=a=>{saveResponse(token.current,toRow(a));const next=[...answers,a];setAnswers(next);if(idx+1<SCENARIOS.length){setIdx(idx+1);persist({answers:next,idx:idx+1});window.scrollTo(0,0)}else{completeParticipant(token.current);store.set('rsm_personal_results',JSON.stringify(next));go('results',{answers:next});}};
+  const onAnswer=a=>{saveResponse(token.current,toRow(a));const next=[...answers,a];setAnswers(next);if(idx+1<SCENARIOS.length){setIdx(idx+1);persist({answers:next,idx:idx+1});window.scrollTo(0,0)}else{completeParticipant(token.current);setCompleted(true);store.set('rsm_personal_results',JSON.stringify(next));go('results',{answers:next});}};
   const openDash=()=>{window.location.hash='#/results'};const closeDash=()=>{history.replaceState(null,'',window.location.pathname+window.location.search);setShowDash(false)};
   const openPersonal=()=>{const p=personal();if(p){setAnswers(p);setStep('savedResults');window.scrollTo(0,0)}};
-  const inSim=step==='sim'&&!showDash;
+  // Public results are only available after completing the simulation (or when the experiment is closed).
+  const dashOn=showDash&&(completed||step==='closed');
+  const inSim=step==='sim'&&!dashOn;
   let body;
-  if(showDash)body=<Dashboard s={s} lang={lang} onBack={closeDash}/>;else switch(step){
+  if(dashOn)body=<Dashboard s={s} lang={lang} onBack={closeDash}/>;else switch(step){
     case'boot':body=<main className="page landing"><p className="muted">{s.loading}</p></main>;break;
     case'landing':body=<Landing s={s} onStart={start} onResults={openDash} onCases={()=>setStep('cases')} onPersonal={openPersonal} busy={busy} error={error} completed={completed} hasPersonal={!!personal()}/>;break;
     case'profile':body=<Profile s={s} lang={lang} value={profile} onChange={patchProfile} onNext={submitProfile}/>;break;
