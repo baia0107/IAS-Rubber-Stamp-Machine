@@ -1148,12 +1148,14 @@ select {
 @media(min-width:560px){.stats.three{grid-template-columns:repeat(3,1fr)}}
 .panel.rsi{margin-bottom:12px}
 
-/* Smaller consequence heading in the results replay */
-.replay-consequence-lead {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-  margin: 0 0 8px;
-  color: #b7c6e0;
-}
+
+/* ===== results replay: explanation block with one consistent type scale ===== */
+.replay-consequence{margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:grid;gap:6px;text-align:left}
+.rc-lead{margin:0;font-size:15px;font-weight:700;line-height:1.35;color:#eef4fb}
+.rc-body{margin:0;font-size:14px;line-height:1.5;color:#c4d2e0}
+.rc-emph{margin:2px 0 0;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.35}
+.replay-item.right .rc-emph{color:var(--green)}
+.replay-item.wrong .rc-emph{color:#ff8f9b}
+.rc-foot{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.replay-item .replay-note{margin:10px 0 0}
+@media(max-width:640px){.replay-consequence{padding:10px 12px}.rc-lead{font-size:14.5px}.rc-body{font-size:13.5px}}

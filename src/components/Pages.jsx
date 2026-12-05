@@ -55,7 +55,7 @@ export function Landing({ s, onStart, onResults, onCases, onPersonal, busy, erro
       <span className="extras-label">{s.landing.explore}</span>
       {completed && hasPersonal && <button className="link" onClick={onPersonal}>{s.landing.personal}</button>}
       <button className="link" onClick={onResults}>{s.landing.results}</button>
-      <button className="link" onClick={onCases}>{s.landing.cases}</button>
+      {completed && <button className="link" onClick={onCases}>{s.landing.cases}</button>}
     </div>
   </div></main>;
 }
@@ -341,13 +341,13 @@ export function ReplayPanel({s,lang,answers}){return <div className="replay">{an
       <DecisionChip label={a.timedOut?w.autoApplied:w.youChose} decision={a.decision} word={w[a.decision]}/>
       <DecisionChip label={s.results.correctWas} decision={a.truth} word={w[a.truth]}/>
     </div>
-    <p className="replay-note">{a.timedOut?s.results.replayExpired:s.results.replayDecided(w.decisionWord[a.decision],fmtSecs(a.ms))}</p>
     <div className="replay-consequence">
-      <p className="replay-consequence-lead">{L(consequence.lead,lang)}</p>
-      <p className="consequence-body">{L(consequence.body,lang)}</p>
-      <div className="consequence-emphasis">{L(consequence.emphasis,lang)}</div>
-      <p className="consequence-foot">{L(consequence.footer,lang)}</p>
+      <p className="rc-lead">{L(consequence.lead,lang)}</p>
+      <p className="rc-body">{L(consequence.body,lang)}</p>
+      <div className="rc-emph">{L(consequence.emphasis,lang)}</div>
+      <p className="rc-foot">{L(consequence.footer,lang)}</p>
     </div>
+    <p className="replay-note">{a.timedOut?s.results.replayExpired:s.results.replayDecided(w.decisionWord[a.decision],fmtSecs(a.ms))}</p>
   </div>})}</div>}
 export function Results({s,lang,answers,onNext,onBack,saved=false}){const[open,setOpen]=useState(true);const r=summarize(answers);const f=feedback(lang,r);const nRight=answers.filter(a=>a.decision===a.truth).length;return <main className="page narrow">{saved&&<button className="link back" onClick={onBack}>{s.cases.back}</button>}<h2 className="h2">{s.results.title}</h2><section className="decision-profile"><span className="label">{s.results.profileLabel}</span><h3>{f.h}</h3><p>{f.p}</p><strong>{f.tip}</strong><div className="profile-rule">{s.results.profileRule}</div></section><div className="stats"><Stat label={s.results.completed} value={`${r.completed}/${SCENARIOS.length}`}/><Stat label={s.results.followed} value={`${r.followed}/${r.aiShown}`} accent="var(--violet)"/><Stat label={s.results.wrongFollowed} value={`${r.wrongFollowed}/${r.wrongShown}`} accent="var(--red)"/><Stat label={s.results.avgTime} value={r.avgMs!=null?`${fmtSecs(r.avgMs)} ${s.results.secs}`:'—'}/><Stat label={s.results.accuracy} value={r.accuracy!=null?`${r.accuracy.toFixed(0)}%`:'—'} accent="var(--cyan)"/></div><div className="score-strip"><strong>{s.results.scoreLine(nRight,answers.length)}</strong><div>{answers.map((a,i)=>{const ok=a.decision===a.truth;return <span key={i} className={ok?'right':'wrong'}><Icon name={ok?'check':'cross'} size={14}/>{i+1}</span>})}</div></div><button className="replay-toggle" onClick={()=>setOpen(!open)}><span>{s.results.replay}</span><small>{open?s.results.replayHide:s.results.replaySoon}</small></button>{open&&<ReplayPanel s={s} lang={lang} answers={answers}/>}{!saved&&<button className="btn primary big" onClick={onNext}>{s.results.cta}</button>}</main>}
 
