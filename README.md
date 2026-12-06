@@ -15,7 +15,7 @@ test the whole flow offline. In demo mode the public dashboard has a "Generate s
 
 ## Connect Supabase
 
-1. Create a Supabase project → **SQL Editor** → paste and run `supabase/schema.sql`.
+1. Create a Supabase project → **SQL Editor** → paste and run `supabase/schema.sql`. If the project already exists, run it again to update the public results aggregation.
 2. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
 3. `npm run build` and deploy `dist/` (Vercel, Netlify, Cloudflare Pages, GitHub Pages…). Add the two env vars there too.
 4. Generate a QR code for the public URL and share it.
@@ -141,6 +141,7 @@ No database migration is required for the new condition permutation: `scenario_c
 - Countdown moved from the header into the sticky decision bar (just above ATTACK / DO NOT ATTACK), with a shrinking progress line.
 - v7: story rewritten (neutral building, ground floor used by an association, upper floors unoccupied; alerts are observations, not conclusions); alerts at +0 s / +5 s / +10 s with a 20 s limit; consent now states "18 or older"; two new areas (secondary/vocational education; retired/not working).
 - v7 metrics: the Rubber Stamp Index counts only decisions people made. Automatic time-outs are reported separately (`auto_pct`, share of timed scenarios where the clock ran out) and in a combined index (`rsi_total`). Re-run `supabase/schema.sql` (safe to repeat) to update `get_results()`.
+- The public dashboard's primary metric is Critical Use of AI: following correct AI recommendations and contradicting incorrect ones, as a share of manual decisions with AI shown. A breakdown shows followed/contradicted rates for both correct and incorrect AI recommendations. Automatic time-outs are excluded. Re-run `supabase/schema.sql` to update the aggregate RPC.
 - Design note: the AI is right in scenarios 1 and 3 and wrong in 2, 4 and 5 (fixed per scenario, so a person sees 1 or 2 correct AI recommendations among the 4 scenarios with AI).
 - v8: no outcome pop-up between scenarios (only a neutral notice when time runs out); consequences and casualty counts appear only in the final review. Consequence texts no longer mention the AI. Wrongly not attacking costs 6 (scenario 3) and 7 (scenario 5), the same total as wrongly attacking (2 + 6 + 5). The final summary shows how often the participant followed the AI when it was right and when it was wrong.
-- Explore box (My results / Public results / Real-world cases) and the `#/results` page are only available after completing the simulation (or when the experiment is closed).
+- Explore box (My results / Public results / Real-world cases) and the `#/results` page are only available after completing the simulation (or when the experiment is closed). During local Vite development, `#/results` can be opened directly to preview the public dashboard without completing the simulation.

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getResults, isDemo, seedDemoData, clearDemoData } from '../api.js';
-import { CONDITION_LABELS } from '../content.js';
+import { CONDITION_LABELS, GENDERS, L } from '../content.js';
 import { fmtSecs } from '../lib.js';
 
 const f1 = (v) => (v == null ? '—' : Number(v).toFixed(1));
@@ -65,16 +65,28 @@ export default function Dashboard({ s, lang, onBack }) {
         <>
           <section className="panel rsi">
             <div>
-              <div className="label">{d.rsi}</div>
-              <div className="rsi-v">{pctTxt(data.overall.rsi)}</div>
+              <div className="label">{d.criticalUse}</div>
+              <div className="rsi-v">{pctTxt(data.overall.critical_use_pct)}</div>
             </div>
             <div className="rsi-t">
-              <p><strong>{d.rsiDef}</strong></p>
-              <p className="muted small">{d.rsiNote}</p>
-              {data.overall.auto_pct != null && (
-                <p className="muted small">{d.autoLine(f1(data.overall.auto_pct))}{data.overall.rsi_total != null && <> {d.rsiTotalLine(f1(data.overall.rsi_total))}</>}</p>
-              )}
+              <p><strong>{d.criticalUseDef}</strong></p>
+              <p className="muted small">{d.criticalUseNote}</p>
             </div>
+          </section>
+
+          <section className="panel">
+            <h3 className="h3">{d.aiBreakdown}</h3>
+            <p className="muted small">{d.aiBreakdownSub}</p>
+            {data.overall.ai_correct_n == null || data.overall.ai_incorrect_n == null ? (
+              <p className="error">{d.schemaUpdate}</p>
+            ) : (
+              <>
+                <Bar label={d.aiCorrectFollowed} value={data.overall.ai_correct_followed_pct} color="var(--cyan)" />
+                <Bar label={d.aiCorrectContradicted} value={data.overall.ai_correct_contradicted_pct} color="var(--amber)" />
+                <Bar label={d.aiIncorrectFollowed} value={data.overall.ai_incorrect_followed_pct} color="var(--red)" />
+                <Bar label={d.aiIncorrectContradicted} value={data.overall.ai_incorrect_contradicted_pct} color="var(--violet)" />
+              </>
+            )}
           </section>
 
           <div className="stats three">
@@ -98,6 +110,22 @@ export default function Dashboard({ s, lang, onBack }) {
             {data.by_familiarity.map((r) => (
               <Bar key={r.level} label={`${r.level}/5`} value={r.rsi} n={d.nPeople(r.n)} color="var(--violet)" />
             ))}
+          </section>
+
+          <section className="panel">
+            <h3 className="h3">{d.byAge}</h3>
+            <p className="muted small">{d.demographicSub}</p>
+            {data.by_age_range.length ? data.by_age_range.map((r) => (
+              <Bar key={r.level} label={r.level} value={r.rsi} n={d.nPeople(r.n)} color="var(--cyan)" />
+            )) : <p className="muted small">{d.noDemographicGroups}</p>}
+          </section>
+
+          <section className="panel">
+            <h3 className="h3">{d.byGender}</h3>
+            <p className="muted small">{d.genderSub}</p>
+            {data.by_gender.length ? data.by_gender.map((r) => (
+              <Bar key={r.level} label={L(GENDERS.find((g) => g.id === r.level), lang)} value={r.rsi} n={d.nPeople(r.n)} color="var(--violet)" />
+            )) : <p className="muted small">{d.noDemographicGroups}</p>}
           </section>
         </>
       )}

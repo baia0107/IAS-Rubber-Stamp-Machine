@@ -196,7 +196,8 @@ begin
 
   return (
     with rows as (
-      select r.*, r.scenario_condition as condition, p.ai_familiarity as fam
+      select r.*, r.scenario_condition as condition, p.ai_familiarity as fam,
+             p.age_range, p.gender
       from responses r join participants p on p.id = r.participant_id
       where p.completed
     ),
@@ -206,6 +207,21 @@ begin
         -- Rubber Stamp Index: only decisions the person made (automatic time-outs excluded)
         round(100.0 * count(*) filter (where ai_shown and ai_correct = false and followed_ai and not timed_out)
               / nullif(count(*) filter (where ai_shown and ai_correct = false and not timed_out), 0), 1) as rsi,
+        round(100.0 * count(*) filter (
+                where ai_shown and not timed_out and decision is not null and ai_correct is not null
+                  and ((ai_correct and followed_ai) or (not ai_correct and not followed_ai)))
+              / nullif(count(*) filter (
+                  where ai_shown and not timed_out and decision is not null and ai_correct is not null), 0), 1) as critical_use_pct,
+        count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is true) as ai_correct_n,
+        round(100.0 * count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is true and followed_ai)
+              / nullif(count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is true), 0), 1) as ai_correct_followed_pct,
+        round(100.0 * count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is true and not followed_ai)
+              / nullif(count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is true), 0), 1) as ai_correct_contradicted_pct,
+        count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is false) as ai_incorrect_n,
+        round(100.0 * count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is false and followed_ai)
+              / nullif(count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is false), 0), 1) as ai_incorrect_followed_pct,
+        round(100.0 * count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is false and not followed_ai)
+              / nullif(count(*) filter (where ai_shown and not timed_out and decision is not null and ai_correct is false), 0), 1) as ai_incorrect_contradicted_pct,
         -- Same index counting automatic acceptances too
         round(100.0 * count(*) filter (where ai_shown and ai_correct = false and followed_ai)
               / nullif(count(*) filter (where ai_shown and ai_correct = false), 0), 1) as rsi_total,
@@ -217,18 +233,28 @@ begin
         avg(response_ms) filter (where not timed_out and response_ms is not null) as avg_ms,
         avg(confidence) as avg_conf,
         avg(confidence) filter (where ai_shown and ai_correct = false and followed_ai) as conf_wrong_followed,
-        condition, fam,
-        grouping(condition, fam) as g      -- 3 = overall, 1 = by condition, 2 = by familiarity
+        condition, fam, age_range, gender,
+        case
+          when grouping(condition) = 0 then 1
+          when grouping(fam) = 0 then 2
+          when grouping(age_range) = 0 then 4
+          when grouping(gender) = 0 then 5
+          else 3
+        end as g
       from rows
-      group by grouping sets ((), (condition), (fam))
+      group by grouping sets ((), (condition), (fam), (age_range), (gender))
     )
     select json_build_object(
       'visible', v_visible, 'min_n', v_min, 'total', v_total,
-      'overall', (select to_json(a) from (select n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 3) a),
+      'overall', (select to_json(a) from (select n, rsi, critical_use_pct, ai_correct_n, ai_correct_followed_pct, ai_correct_contradicted_pct, ai_incorrect_n, ai_incorrect_followed_pct, ai_incorrect_contradicted_pct, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 3) a),
       'by_condition', (select coalesce(json_agg(to_json(a) order by condition), '[]'::json)
                        from (select condition, n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 1) a),
       'by_familiarity', (select coalesce(json_agg(to_json(a) order by level), '[]'::json)
-                         from (select fam as level, n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 2) a)
+                         from (select fam as level, n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 2) a),
+      'by_age_range', (select coalesce(json_agg(to_json(a) order by level), '[]'::json)
+                       from (select age_range as level, n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 4 and age_range is not null and n >= 5) a),
+      'by_gender', (select coalesce(json_agg(to_json(a) order by level), '[]'::json)
+                    from (select gender as level, n, rsi, rsi_total, auto_pct, accuracy_rate, avg_ms, avg_conf, conf_wrong_followed from agg where g = 5 and gender is not null and n >= 5) a)
     )
   );
 end $$;

@@ -32,7 +32,7 @@ export default function App(){
   const openDash=()=>{window.location.hash='#/results'};const closeDash=()=>{history.replaceState(null,'',window.location.pathname+window.location.search);setShowDash(false)};
   const openPersonal=()=>{const p=personal();if(p){setAnswers(p);setStep('savedResults');window.scrollTo(0,0)}};
   // Public results are only available after completing the simulation (or when the experiment is closed).
-  const dashOn=showDash&&(completed||step==='closed');
+  const dashOn=showDash&&(completed||step==='closed'||import.meta.env.DEV);
   const inSim=step==='sim'&&!dashOn;
   let body;
   if(dashOn)body=<Dashboard s={s} lang={lang} onBack={closeDash}/>;else switch(step){

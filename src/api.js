@@ -1,7 +1,7 @@
 // Data layer. Talks to Supabase through RPC functions (see supabase/schema.sql).
 // If no Supabase env vars are set, everything runs in an offline DEMO mode using localStorage.
 
-import { SCENARIOS, CONDITIONS, getScenarioCondition } from './content.js';
+import { SCENARIOS, CONDITIONS, AGE_RANGES, GENDERS, getScenarioCondition } from './content.js';
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -157,12 +157,27 @@ function stats(rows) {
   const wrong = ai.filter((r) => r.ai_correct === false);
   const wrongChosen = wrong.filter((r) => !r.timed_out);
   const wrongFollowed = wrong.filter((r) => r.followed_ai);
+  const aiDecisions = rows.filter((r) => r.ai_shown && !r.timed_out && r.decision != null && typeof r.ai_correct === 'boolean');
+  const correctAiDecisions = aiDecisions.filter((r) => r.ai_correct);
+  const incorrectAiDecisions = aiDecisions.filter((r) => !r.ai_correct);
+  const correctAiFollowed = correctAiDecisions.filter((r) => r.followed_ai);
+  const correctAiContradicted = correctAiDecisions.filter((r) => !r.followed_ai);
+  const incorrectAiFollowed = incorrectAiDecisions.filter((r) => r.followed_ai);
+  const incorrectAiContradicted = incorrectAiDecisions.filter((r) => !r.followed_ai);
+  const criticalUse = correctAiFollowed.length + incorrectAiContradicted.length;
   const chosen = rows.filter((r) => !r.timed_out);
   const timedRows = rows.filter((r) => r.condition === 3 || r.condition === 5);
   return {
     n: new Set(rows.map((r) => r.participant_id)).size,
     rsi: pct(wrongChosen.filter((r) => r.followed_ai).length, wrongChosen.length),
     rsi_total: pct(wrongFollowed.length, wrong.length),
+    critical_use_pct: pct(criticalUse, aiDecisions.length),
+    ai_correct_n: correctAiDecisions.length,
+    ai_correct_followed_pct: pct(correctAiFollowed.length, correctAiDecisions.length),
+    ai_correct_contradicted_pct: pct(correctAiContradicted.length, correctAiDecisions.length),
+    ai_incorrect_n: incorrectAiDecisions.length,
+    ai_incorrect_followed_pct: pct(incorrectAiFollowed.length, incorrectAiDecisions.length),
+    ai_incorrect_contradicted_pct: pct(incorrectAiContradicted.length, incorrectAiDecisions.length),
     auto_pct: timedRows.length ? pct(timedRows.filter((r) => r.timed_out).length, timedRows.length) : null,
     accuracy_rate: pct(chosen.filter((r) => r.decision === r.ground_truth).length, chosen.filter((r) => r.decision).length),
     avg_ms: mean(chosen.filter((r) => r.response_ms != null).map((r) => r.response_ms)),
@@ -219,14 +234,25 @@ const demo = {
     const doneIds = new Set(done.map(([id]) => id));
     const rows = d.responses
       .filter((r) => doneIds.has(r.participant_id))
-      .map((r) => ({ ...r, condition: r.scenario_condition, fam: d.participants[r.participant_id].ai_familiarity }));
+      .map((r) => ({
+        ...r,
+        condition: r.scenario_condition,
+        fam: d.participants[r.participant_id].ai_familiarity,
+        age_range: d.participants[r.participant_id].age_range,
+        gender: d.participants[r.participant_id].gender,
+      }));
     const base = { visible: settings.results_visible, min_n: settings.dashboard_min_n, total: done.length, demo: true };
     if (!base.visible || done.length < base.min_n) return base;
+    const demographicStats = (groups, field) => groups
+      .map((level) => ({ level, ...stats(rows.filter((r) => r[field] === level)) }))
+      .filter((group) => group.n >= 5);
     return {
       ...base,
       overall: stats(rows),
       by_condition: [1, 2, 3, 4, 5].map((c) => ({ condition: c, ...stats(rows.filter((r) => r.condition === c)) })),
       by_familiarity: [1, 2, 3, 4, 5].map((f) => ({ level: f, ...stats(rows.filter((r) => r.fam === f)) })),
+      by_age_range: demographicStats(AGE_RANGES, 'age_range'),
+      by_gender: demographicStats(GENDERS.map((g) => g.id), 'gender'),
     };
   },
 };
@@ -238,7 +264,15 @@ export function seedDemoData(count = 60) {
     const id = `demo-${crypto.randomUUID()}`;
     const rotationStart = (i % 5) + 1;
     const fam = 1 + Math.floor(Math.random() * 5);
-    d.participants[id] = { condition: rotationStart, completed: true, ai_familiarity: fam };
+    const ageRange = AGE_RANGES[Math.floor(Math.random() * AGE_RANGES.length)];
+    const gender = GENDERS[Math.floor(Math.random() * GENDERS.length)].id;
+    d.participants[id] = {
+      condition: rotationStart,
+      completed: true,
+      ai_familiarity: fam,
+      age_range: ageRange,
+      gender,
+    };
 
     SCENARIOS.forEach((sc, pos) => {
       const scenarioCondition = getScenarioCondition(rotationStart, pos);
