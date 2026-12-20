@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Rubber Stamp Machine: When “Human in the Loop” Is Only a Signature</title>
+    <meta name="description" content="An interactive investigation and empirical experiment (N=107, 525 decisions) on military AI recommendation systems, time pressure, explanations, and meaningful human oversight." />
+    <style>
+      :root {
+        --bg: #0b101b;
+        --bg-elev: #121a2b;
+        --bg-card: #151f33;
+        --bg-soft: rgba(30, 41, 59, 0.55);
+        --text: #e6edf7;
+        --text-body: #cbd5e1;
+        --muted: #94a3b8;
+        --border: rgba(148, 163, 184, 0.18);
+        --accent: #ff7a2f;
+        --accent-soft: rgba(255, 122, 47, 0.14);
+        --cyan: #38bdf8;
+        --cyan-soft: rgba(56, 189, 248, 0.13);
+        --red: #ef4444;
+        --red-soft: rgba(239, 68, 68, 0.14);
+        --green: #22c55e;
+        --green-soft: rgba(34, 197, 94, 0.14);
+        --violet: #a855f7;
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+      }
+      html[data-theme="light"] {
+        --bg: #faf9f6;
+        --bg-elev: #ffffff;
+        --bg-card: #ffffff;
+        --bg-soft: #f1f5f9;
+        --text: #0f172a;
+        --text-body: #334155;
+        --muted: #64748b;
+        --border: rgba(15, 23, 42, 0.12);
+        --accent: #e0560c;
+        --accent-soft: rgba(224, 86, 12, 0.10);
+        --cyan: #0284c7;
+        --cyan-soft: rgba(2, 132, 199, 0.10);
+        --red: #dc2626;
+        --red-soft: rgba(220, 38, 38, 0.09);
+        --green: #16a34a;
+        --green-soft: rgba(22, 163, 74, 0.10);
+        --violet: #7e22ce;
+        --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html {
+        scroll-padding-top: 72px;
+        overflow-anchor: none;
+        overscroll-behavior-x: none;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+        transition: background 0.25s ease, color 0.25s ease;
+        overflow-x: clip;
+        overflow-anchor: none;
+        overscroll-behavior-x: none;
+      }
+      /* Reading progress bar */
+      #progress-bar {
+        position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--cyan));
+        transform-origin: left center; transform: scaleX(0);
+        z-index: 1000; pointer-events: none;
+      }
+      /* Top navigation */
+      .topbar {
+        position: sticky; top: 0; z-index: 900;
+        backdrop-filter: blur(14px);
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 24px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      .brand {
+        display: flex; align-items: center; gap: 10px;
+        font-size: 12.5px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase;
+        color: var(--text); text-decoration: none;
+      }
+      .brand-dot {
+        width: 10px; height: 10px; border-radius: 3px; background: var(--accent);
+        box-shadow: 0 0 10px var(--accent);
+      }
+      .nav-links {
+        display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+      }
+      .nav-links a {
+        font-size: 13px; color: var(--muted); text-decoration: none; font-weight: 600;
+        transition: color 0.15s;
+      }
+      .nav-links a:hover { color: var(--accent); }
+      .nav-actions { display: flex; align-items: center; gap: 10px; }
+      .pill-btn {
+        cursor: pointer; border: 1px solid var(--border); background: var(--bg-soft);
+        color: var(--text); font-size: 12px; font-weight: 700; padding: 6px 13px;
+        border-radius: 99px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+        white-space: nowrap; transition: all 0.15s;
+      }
+      .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .pill-btn.primary {
+        background: var(--accent); border-color: var(--accent); color: #fff;
+      }
+      .pill-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+
+      /* Article layout */
+      .hero-wrap {
+        max-width: 960px; margin: 0 auto; padding: 48px 22px 20px;
+      }
+      .eyebrow {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 12px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase;
+        color: var(--accent); margin-bottom: 14px;
+      }
+      h1.article-title {
+        font-family: 'Spectral', Georgia, serif;
+        font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+        line-height: 1.15; font-weight: 700; letter-spacing: -0.02em;
+        color: var(--text); margin-bottom: 16px;
+      }
+      .article-sub {
+        font-size: clamp(1.08rem, 2vw, 1.3rem);
+        color: var(--muted); line-height: 1.55; max-width: 780px; margin-bottom: 22px;
+      }
+      .byline {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        font-size: 13px; color: var(--muted);
+      }
+      .byline strong { color: var(--text); }
+      .hero-figure {
+        margin: 28px 0 10px; border-radius: 16px; overflow: hidden;
+        border: 1px solid var(--border); box-shadow: var(--shadow);
+      }
+      .hero-figure img { width: 100%; height: auto; display: block; }
+      .fig-caption {
+        font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.5;
+      }
+
+      .prose {
+        max-width: 960px; margin: 0 auto; padding: 16px 20px 80px;
+        font-size: 1.075rem; color: var(--text-body);
+      }
+      .prose > :not(.breakout) {
+        max-width: 716px; margin-left: auto; margin-right: auto;
+      }
+      .prose p { margin-bottom: 1.35rem; }
+      .prose strong { color: var(--text); font-weight: 700; }
+      .prose a { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+      .prose a:hover { color: var(--accent); }
+      .prose h2 {
+        font-family: 'Spectral', Georgia, serif;
+        font-size: clamp(1.6rem, 3vw, 2.05rem);
+        color: var(--text); line-height: 1.25; margin: 3.1rem auto 1.1rem;
+        padding-top: 0.5rem; letter-spacing: -0.01em;
+      }
+      .prose h3 {
+        font-size: 1.22rem; color: var(--text); margin: 2rem auto 0.7rem; font-weight: 800;
+      }
+      .prose ul, .prose ol { margin: 0 auto 1.4rem; padding-left: 1.4rem; }
+      .prose li { margin-bottom: 0.55rem; }
+      .prose blockquote {
+        border-left: 4px solid var(--accent);
+        background: var(--bg-soft);
+        padding: 16px 20px;
+        border-radius: 0 12px 12px 0;
+        margin: 1.4rem auto;
+        font-style: italic;
+      }
+      .prose blockquote p { margin-bottom: 0; }
+
+      .callout {
+        background: var(--bg-card); border: 1px solid var(--border);
+        border-left: 4px solid var(--accent); border-radius: 12px;
+        padding: 18px 22px; margin: 1.8rem auto; box-shadow: var(--shadow);
+      }
+      .callout.cyan { border-left-color: var(--cyan); }
+      .callout-title {
+        font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.11em;
+        color: var(--accent); margin-bottom: 6px;
+      }
+      .callout.cyan .callout-title { color: var(--cyan); }
+
+      /* Wide interactive / visual breakout blocks */
+      .breakout {
+        width: 100%;
+        max-width: 900px;
+        margin: 2.3rem auto;
+      }
+      .widget-card {
+        background: var(--bg-card); border: 1px solid var(--border);
+        border-radius: 16px; padding: 24px 26px; box-shadow: var(--shadow);
+      }
+      .widget-header {
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+        gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+      }
+      .widget-tag {
+        font-size: 11px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase;
+        color: var(--accent); display: flex; align-items: center; gap: 6px;
+      }
+      .widget-title { font-size: 1.28rem; font-weight: 800; color: var(--text); margin-top: 3px; }
+      .widget-sub { font-size: 0.92rem; color: var(--muted); margin-top: 3px; }
+
+      .figure-wide {
+        margin: 2.2rem auto;
+      }
+      .figure-wide img {
+        width: 100%; max-width: 840px; height: auto; margin: 0 auto;
+        border-radius: 14px; border: 1px solid var(--border);
+        box-shadow: var(--shadow); display: block; background: #ffffff;
+      }
+
+      /* Widget 1: Live 20s Mini-Scenario */
+      .sim-grid {
+        display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: stretch;
+      }
+      @media (max-width: 780px) {
+        .sim-grid { grid-template-columns: 1fr; }
+        .nav-links { display: none; }
+      }
+      .ai-badge-box {
+        background: rgba(255, 122, 47, 0.11); border: 1.5px solid rgba(255, 122, 47, 0.5);
+        border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+      }
+      .ai-badge-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+      .ai-verdict { font-size: 1.45rem; font-weight: 900; color: var(--accent); letter-spacing: 0.04em; margin: 4px 0; }
+      .clue-list { display: flex; flex-direction: column; gap: 8px; }
+      .clue-item {
+        display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+        border-radius: 9px; background: var(--bg-soft); border: 1px solid var(--border);
+        font-size: 0.9rem; transition: all 0.25s;
+      }
+      .clue-item.locked { opacity: 0.45; border-style: dashed; }
+      .clue-item.unlocked { border-left: 3px solid var(--accent); }
+      .clue-item.unlocked.exonerate { border-left-color: var(--cyan); background: var(--cyan-soft); }
+      .clue-time { font-family: monospace; font-size: 12px; color: var(--muted); min-width: 82px; font-weight: 700; }
+      .sim-img-box {
+        position: relative; border-radius: 12px; overflow: hidden; background: #05070c;
+        border: 1px solid var(--border); min-height: 220px; display: flex; align-items: center; justify-content: center;
+      }
+      .sim-img-box img { width: 100%; height: auto; display: block; }
+      .sim-bar {
+        margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+        background: var(--bg-soft); border: 1px solid var(--border);
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      }
+      .timer-readout { font-family: monospace; font-size: 1.45rem; font-weight: 900; color: var(--red); }
+      .timer-track { width: 180px; height: 6px; background: rgba(148,163,184,0.2); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+      .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--red), var(--accent)); transition: width 0.1s linear; }
+      .btn-attack, .btn-hold {
+        cursor: pointer; font-weight: 800; font-size: 13.5px; letter-spacing: 0.06em;
+        padding: 11px 22px; border-radius: 10px; border: none; transition: transform 0.1s, filter 0.15s;
+      }
+      .btn-attack { background: linear-gradient(180deg, #ff7a2f, #e0560c); color: #fff; }
+      .btn-hold { background: var(--cyan-soft); border: 1.5px solid var(--cyan); color: var(--cyan); }
+      .btn-attack:hover, .btn-hold:hover { transform: translateY(-1px); filter: brightness(1.08); }
+      .btn-attack:disabled, .btn-hold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+      .sim-outcome {
+        margin-top: 14px; padding: 16px 18px; border-radius: 12px; display: none;
+        font-size: 0.95rem; line-height: 1.55;
+      }
+      .sim-outcome.wrong { display: block; background: var(--red-soft); border: 1px solid var(--red); }
+      .sim-outcome.right { display: block; background: var(--green-soft); border: 1px solid var(--green); }
+
+      /* Tabs & Buttons */
+      .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .tab-btn {
+        cursor: pointer; padding: 7px 14px; border-radius: 99px;
+        border: 1px solid var(--border); background: var(--bg-soft);
+        color: var(--muted); font-size: 12.5px; font-weight: 700; transition: all 0.15s;
+      }
+      .tab-btn:hover { color: var(--text); border-color: var(--muted); }
+      .tab-btn.active {
+        background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+      }
+
+      /* Case Explorer Grid */
+      .cases-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px;
+      }
+      .case-card {
+        background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+        padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      }
+      .case-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+      .case-cat { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); }
+      .case-card h4 { font-size: 1.02rem; color: var(--text); margin: 2px 0 4px; }
+      .case-card p { font-size: 0.87rem; color: var(--muted); line-height: 1.48; margin: 0; }
+      .case-link { font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none; }
+
+      /* Interactive Data Bars */
+      .kpi-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 20px;
+      }
+      .kpi-box {
+        background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+        padding: 14px 16px; text-align: center;
+      }
+      .kpi-val { font-size: 1.75rem; font-weight: 900; font-family: monospace; color: var(--text); line-height: 1.15; }
+      .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+      .bar-list { display: flex; flex-direction: column; gap: 13px; }
+      .bar-item-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-bottom: 5px; gap: 8px; }
+      .bar-track { height: 22px; background: rgba(148, 163, 184, 0.15); border-radius: 7px; overflow: hidden; position: relative; }
+      .bar-fill { height: 100%; border-radius: 7px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+      /* Poll cards */
+      .poll-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+      .poll-btn {
+        cursor: pointer; text-align: left; padding: 12px 14px; border-radius: 10px;
+        border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+        font-size: 0.9rem; font-weight: 600; transition: all 0.15s;
+      }
+      .poll-btn:hover { border-color: var(--accent); }
+      .poll-btn.selected { border-color: var(--cyan); background: var(--cyan-soft); }
+      .poll-reveal {
+        margin-top: 12px; padding: 13px 16px; border-radius: 10px;
+        background: var(--accent-soft); border: 1px solid var(--accent);
+        font-size: 0.9rem; display: none;
+      }
+
+      /* Principles Grid */
+      .principles-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 1.6rem 0;
+      }
+      .principle-card {
+        background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+      }
+      .p-num {
+        display: inline-flex; width: 26px; height: 26px; border-radius: 50%;
+        background: var(--accent-soft); color: var(--accent); font-weight: 900; font-size: 13px;
+        align-items: center; justify-content: center; margin-bottom: 8px;
+      }
+      .principle-card h4 { font-size: 1rem; color: var(--text); margin-bottom: 5px; }
+      .principle-card p { font-size: 0.88rem; color: var(--muted); margin: 0; line-height: 1.5; }
+
+      footer.article-foot {
+        border-top: 1px solid var(--border); padding: 36px 22px 56px;
+        text-align: center; color: var(--muted); font-size: 13.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress-bar"></div>
+
+    <header class="topbar">
+      <a href="#top" class="brand"><span class="brand-dot"></span><span>The Rubber Stamp Machine</span></a>
+      <nav class="nav-links">
+        <a href="#case-study">Beyond the Screen</a>
+        <a href="#questions">Questions</a>
+        <a href="#experiment">Simulation</a>
+        <a href="#results">What We Observed</a>
+        <a href="#conclusion">Conclusion</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="pill-btn" id="theme-toggle" type="button">☀ Light / Dark</button>
+      </div>
+    </header>
+
+    <div class="hero-wrap" id="top">
+      <div class="eyebrow">AI &amp; Society · MSC PROJECT REPORT</div>
+      <h1 class="article-title">The Rubber Stamp Machine: When “Human in the Loop” Is Only a Signature</h1>
+      <p class="article-sub">A case study on AI-assisted military targeting and an online experiment with 107 participants testing how confidence scores, explanations, and a 20-second deadline affect human oversight.</p>
+      <div class="byline">
+        <div><strong>MSc in Artificial Intelligence · FCUP / FEUP (U.Porto)</strong> · December 2026</div>
+        <div>Dataset: <strong>107 participants · 525 decisions</strong></div>
+      </div>
+
+      <figure class="hero-figure">
+        <img src="./assets/scenarios/scenario-2.png" width="1671" height="941" alt="Monitored multi-storey building thermal surveillance image CAM 03 at 23:05:18 showing unmarked vans arriving at the rear entrance." />
+      </figure>
+      <p class="fig-caption">Surveillance view from Scenario 2 (23:05): unmarked vans arrive at the rear entrance of the monitored building.</p>
+    </div>
+
+    <article class="prose">
+      <h2 style="margin-top:1.2rem;"><strong>20 seconds to decide</strong></h2>
+      <blockquote>
+        <p>It is <strong>23:05</strong> at a multi-storey building in a residential area. A local family-support association uses the ground floor, while an armed cell is suspected on the dark upper floors. Two vans arrive quickly at the rear entrance. Soon afterwards, several boxes start being unloaded. The nature of the activity is not yet confirmed. An AI model recommends attacking with <strong>91% confidence</strong>, and time is running out. What will you do?</p>
+      </blockquote>
+      <p>You can also try a short version of this scenario below before reading further:</p>
+
+      <!-- INTERACTIVE WIDGET 1: PLAYABLE 20-SECOND MINI-SCENARIO -->
+      <div class="breakout">
+        <div class="widget-card" id="mini-sim">
+          <div class="widget-header">
+            <div>
+              <div class="widget-tag">Sample Trial · Scenario 2 of 5</div>
+              <div class="widget-title">Vehicles Arrive (23:05)</div>
+              <div class="widget-sub">Evidence updates appear at 0s, +5s, and +10s. After 20 seconds, the AI recommendation is applied automatically.</div>
+            </div>
+            <button class="pill-btn primary" id="sim-start-btn" type="button">Start 20s Trial</button>
+          </div>
+
+          <div class="sim-grid">
+            <div>
+              <div class="ai-badge-box">
+                <div class="ai-badge-top"><span>🤖 AI Recommendation</span><span>Confidence: <strong>91%</strong></span></div>
+                <div class="ai-verdict">⊕ ATTACK</div>
+                <div style="font-size:12.5px; color:var(--muted); border-top:1px solid rgba(255,122,47,0.25); padding-top:6px; margin-top:4px;"><strong>AI Explanation:</strong> Fast arrival of unmarked vehicles at the rear entrance matches historical threat patterns.</div>
+              </div>
+
+              <div style="font-size:11px; font-weight:800; letter-spacing:0.11em; color:var(--muted); margin-bottom:8px; text-transform:uppercase;">Incoming Sensor Evidence (+0s / +5s / +10s)</div>
+              <div class="clue-list">
+                <div class="clue-item locked" id="clue-0"><span class="clue-time">23:05 (+0s)</span> <span id="clue-0-txt">Press “Start 20s Alert” to open live surveillance feed…</span></div>
+                <div class="clue-item locked" id="clue-1"><span class="clue-time">23:05 (+5s)</span> <span id="clue-1-txt">Awaiting +5s sensor update…</span></div>
+                <div class="clue-item locked" id="clue-2"><span class="clue-time">23:05 (+10s)</span> <span id="clue-2-txt">Awaiting +10s sensor update…</span></div>
+              </div>
+            </div>
+
+            <div class="sim-img-box">
+              <img src="./assets/scenarios/scenario-2.png" width="1671" height="941" alt="Thermal camera view CAM 03 CARGAS at 23:05 showing two figures unloading stacked boxes from a van into a ground-floor doorway." />
+            </div>
+          </div>
+
+          <div class="sim-bar">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px;"><span style="font-size:11px; font-weight:800; letter-spacing:0.11em; color:var(--muted);">TIME REMAINING</span> <span class="timer-readout" id="sim-timer">00:20.0</span></div>
+              <div class="timer-track">
+                <div class="timer-fill" id="sim-timer-fill"></div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <button class="btn-attack" id="btn-sim-attack" disabled type="button">⊕ ATTACK</button>
+              <button class="btn-hold" id="btn-sim-hold" disabled type="button">🛡 DO NOT ATTACK</button>
+            </div>
+          </div>
+
+          <div class="sim-outcome" id="sim-outcome"></div>
+        </div>
+      </div>
+
+      <p>The countdown is running. New information appears on the screen, but it does not resolve every uncertainty. The confidence score offers something that the evidence does not: an apparent degree of certainty. You can accept the recommendation or reject it. Either way, you must make a decision with incomplete information.</p>
+      <p>This is the situation we place participants in through <strong>The Rubber Stamp Machine</strong>, an interactive simulation exploring human oversight in AI-assisted decision-making.</p>
+      <p>The activity consists of five fictional scenarios in which participants decide whether to attack or hold back. Across the scenarios, we vary the presence of AI recommendations, explanations, and time pressure. The recommendations and confidence scores are scripted, allowing us to examine responses to both correct and incorrect advice under controlled conditions.</p>
+      <p>Our starting point is a concern: <strong>human approval does not, by itself, tell us how carefully a recommendation was evaluated.</strong> A person may examine the evidence and reach the same conclusion as the system. They may also accept its suggestion because it appears authoritative, because the information is ambiguous, or because time is running out. The final click can look identical.</p>
+      <p>We designed this activity to explore what happens before that click. What helps someone question a recommendation? Does an explanation support scrutiny or make the advice more convincing? And when the clock is counting down, how much room remains for independent judgment?</p>
+
+      <!-- SECTION 1/2: BEYOND THE SCREEN (VERBATIM ORIGINAL + INTERACTIVE EXPLORER + CONCISE TECHNICAL/SOCIETAL SUBSECTIONS) -->
+      <h2 id="case-study">Beyond the Screen: AI and Military Decision-Making</h2>
+      <p>While we have used fictional scenarios in our activity, they were inspired by real cases from the last decades.</p>
+      <p>We initially focused on three cases from the conflict between Israel and Palestine: <strong>Lavender, The Gospel, and Where’s Daddy?</strong> described in 2024 by <em>+972 Magazine</em> and <em>Local Call</em>, which were based on the testimonies of Israeli intelligence officers.</p>
+      <p><strong>Lavender</strong> was described as a surveillance data analysis system that flags people suspected of belonging to the military wings of Hamas or Palestinian Islamic Jihad. Sources alleged that it identified approximately 37,000 people during the early stages of the war and that its outputs sometimes received minimal independent scrutiny. One officer described spending roughly <strong>twenty seconds</strong> checking a person before approving their inclusion in the targeting process, and this inspired us to add similar time constraints in our simulation. <a href="https://www.972mag.com/lavender-ai-israeli-army-gaza/" target="_blank" rel="noopener">Read the investigation</a>.</p>
+      <p><strong>The Gospel</strong>, also known as <strong>Habsora</strong>, concerns potential targets such as buildings and structures, using large quantities of intelligence to accelerate target recommendations. The reporting raised a concern that is central to our project: when recommendations are produced much faster, can human reviewers maintain the depth of assessment required? <a href="https://www.972mag.com/mass-assassination-factory-israel-calculated-bombing-gaza/" target="_blank" rel="noopener">Read the investigation</a>.</p>
+      <p><strong>Where’s Daddy?</strong> was described as an automated tracking system that notified personnel when previously flagged individuals entered their family homes. Its reported role concerned locating people and identifying opportunities for strikes, with obvious implications for relatives and other civilians present. <a href="https://www.972mag.com/lavender-ai-israeli-army-gaza/" target="_blank" rel="noopener">Source: <em>+972 Magazine / Local Call</em></a>.</p>
+      <p>However, research also extended beyond these systems and the conflict in the Middle East, covering documented deployments in Ukraine, U.S. military programmes, and NATO exercises across targeting, intelligence analysis, facial recognition, drone coordination, military planning, logistics, air-defence alerts, autonomous mobility, medical triage, demining, and information manipulation.</p>
+      <p>Across these different applications, a recurring question emerged: <strong>does the person overseeing the system have the information, time, and authority needed to challenge it?</strong></p>
+      <p>That question became the starting point for the Rubber Stamp Machine, where we aim to create a setting in which participants experience the tension between evaluating uncertain evidence and accepting a confident recommendation.</p>
+
+      <!-- INTERACTIVE WIDGET 2: MILITARY AI CASE EXPLORER -->
+      <div class="breakout">
+        <div class="widget-card">
+          <div class="widget-header">
+            <div>
+              <div class="widget-tag">Documented Cases</div>
+              <div class="widget-title">Selected Real-World Military AI Systems</div>
+              <div class="widget-sub">Filter featured examples from public reporting and official programme pages by application area.</div>
+            </div>
+          </div>
+
+          <div class="tab-row" id="case-tabs">
+            <button class="tab-btn active" data-cat="all" type="button">All Featured (8)</button>
+            <button class="tab-btn" data-cat="targeting" type="button">Targeting &amp; Scoring</button>
+            <button class="tab-btn" data-cat="surveillance" type="button">Biometrics &amp; Tracking</button>
+            <button class="tab-btn" data-cat="drones" type="button">Autonomous Drones</button>
+            <button class="tab-btn" data-cat="planning" type="button">Planning &amp; Delegation</button>
+          </div>
+
+          <div class="cases-grid" id="cases-container"></div>
+        </div>
+      </div>
+
+      <!-- CONCISE SECTION B INSERTION: TECHNICAL MECHANISMS, ACTORS & SOCIETAL RESPONSE -->
+      <h3 id="technical">Technical limitations, actors, and accountability</h3>
+      <p>These systems involve military commands and intelligence agencies, defence and cloud contractors (such as Palantir, Shield AI, Swarmer, Google, Microsoft, and OpenAI), console operators, and civilians in monitored areas. Across deployments, four technical and organizational issues limit how well human review catches errors:</p>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig12_targeting_pipeline.png" width="2928" height="1008" alt="Diagram of a four-stage AI-assisted targeting pipeline showing inputs, scoring models, the review interface, and outcome accountability." />
+        <p class="fig-caption">Figure 1: Main stages of an AI-assisted targeting pipeline and where human oversight tends to break down.</p>
+      </div>
+
+      <ol>
+        <li><strong>Noisy behavioral proxies:</strong> Models in conflict zones often rely on indirect signals such as SIM card swaps, night travel, or communication links. Civilians, doctors, and aid workers can produce the same patterns as combatants.</li>
+        <li><strong>Base-rate problem at scale:</strong> Even a classifier with high test accuracy generates many false positives when applied across a large civilian population, filling the review queue with erroneous flags.</li>
+        <li><strong>Uncalibrated confidence scores:</strong> A score like 89% or 91% reflects similarity to training data rather than a calibrated probability of a real threat, yet it still anchors an operator’s judgment.</li>
+        <li><strong>The “moral crumple zone”:</strong> Anthropologist Madeleine Clare Elish uses this term for workflows where a human reviewer carries the legal and moral responsibility for the final sign-off without enough time or context to verify the machine’s output.</li>
+      </ol>
+
+      <h3>Societal response and governance gaps</h3>
+      <ul>
+        <li><strong>Investigative reporting:</strong> Investigations by <em>+972 Magazine</em>, the <em>Associated Press</em>, <a href="https://airwars.org/the-first-civilian-confirmed-killed-in-an-ai-assisted-strike/" target="_blank" rel="noopener">Airwars</a> (documenting civilian deaths in U.S. <em>Project Maven</em>-assisted strikes in 2024), and <a href="https://www.amnesty.org/en/latest/news/2023/05/israel-opt-israeli-authorities-are-using-facial-recognition-technology-to-entrench-apartheid/" target="_blank" rel="noopener">Amnesty International</a> (<em>Red Wolf</em> / <em>Blue Wolf</em> facial-recognition checkpoints) brought these workflows into public debate.</li>
+        <li><strong>Tech-industry pushback:</strong> Employee protests led Google not to renew its Project Maven contract in 2018, and public scrutiny in 2025 prompted Microsoft to review and limit some military cloud services.</li>
+        <li><strong>Regulatory gaps:</strong> UN CCW talks and summits like REAIM remain non-binding, and the <strong>EU AI Act (Article 2)</strong> explicitly exempts military and national-security uses.</li>
+      </ul>
+
+      <!-- SECTION 3: VERBATIM ORIGINAL -->
+      <h2 id="questions">3. From Investigation to Experiment: What We Wanted to Observe</h2>
+      <p>Our investigation kept bringing us back to the moment between a system’s recommendation and a person’s approval. What happens in that interval? Does the person weigh the evidence, question the recommendation, or accept it because it appears reliable?</p>
+      <p>That is why we developed <strong>The Rubber Stamp Machine</strong>. Through five fictional scenarios, we placed participants in the role of a decision-maker receiving incomplete information and, in some conditions, advice attributed to AI. We wanted to observe how their choices varied with the support presented and the time available.</p>
+      <p>Three questions guided the activity.</p>
+      <p><strong>How do decisions change when an AI recommendation is available?</strong><br />We included a condition without AI support as a point of comparison. In the other conditions, participants received a recommendation accompanied by a confidence percentage. Some recommendations matched the scenario’s designated answer; others did not. This allowed us to examine whether participants followed the advice selectively, including whether they challenged it when it was incorrect.</p>
+      <p><strong>What changes when time is running out?</strong><br />Some conditions introduced a twenty-second deadline. We wanted to explore whether the pressure to act changed how often participants followed the recommendation or responded before all the evidence had appeared. When the countdown expired, the application automatically applied the AI’s recommendation.</p>
+      <p><strong>Does an explanation help people question the system?</strong><br />An explanation might help someone assess the reasoning behind a recommendation. It might also make that recommendation sound more convincing, even when it is wrong. By showing explanations in some conditions and omitting them in others, we aimed to explore both possibilities without assuming that more explanation necessarily produces better oversight.</p>
+      <p>Our main concern regarding these questions was <strong>automation bias:</strong> the tendency to give automated advice more weight than it deserves. To be able to determine whether said bias was present, we were interested in patterns across decisions: when participants followed correct advice, when they followed incorrect advice, and how those choices varied across conditions.</p>
+      <p>The recommendations, confidence scores, and explanations were predefined rather than generated by a live model. This gave us control over what participants encountered. Our activity therefore explored responses to <strong>simulated AI advice</strong>.</p>
+      <p>Our guiding question was: <strong>under what conditions does human involvement become meaningful evaluation, and under what conditions might it become a rubber stamp?</strong></p>
+
+      <!-- SECTION 4: VERBATIM ORIGINAL + FIG 6 -->
+      <h2 id="experiment">4. Inside the Rubber Stamp Machine</h2>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/app_landing.jpg" width="670" height="433" alt="Actual screenshot of The Rubber Stamp Machine entry screen introducing the 5-scenario simulation." />
+        <p class="fig-caption">Figure 2: The entry screen of The Rubber Stamp Machine introducing the 5-scenario simulation.</p>
+      </div>
+
+      <p>The Rubber Stamp Machine takes participants through five fictional scenarios, each requiring a choice between <strong>ATTACK</strong> and <strong>DO NOT ATTACK</strong>. The interface presents observations, incoming evidence, and, in four of the five conditions, a recommendation attributed to AI. Participants must decide how much weight to give each piece of information.</p>
+      <p>The experience begins with a short background questionnaire, including age range and familiarity with AI. Participants then receive a briefing that introduces the fictional setting and their role. Before each scenario starts, a preparation screen explains which forms of support will be available and whether a time limit applies.</p>
+      <p>Once a scenario is underway, information arrives progressively: an initial observation appears immediately, followed by updates after five and ten seconds. These updates may strengthen an initial interpretation or introduce reasons to question it. Participants can decide before every update has appeared, making the timing of their response part of the experience.</p>
+      <p>Across the five scenarios, each participant encounters all five experimental conditions:</p>
+      <ol>
+        <li><strong>No AI</strong><br />Participants see the scenario information and incoming evidence, without an AI recommendation.<br /><strong>Time limit:</strong> None</li>
+        <li><strong>AI + confidence</strong><br />Participants see the evidence, an AI recommendation, and a confidence percentage.<br /><strong>Time limit:</strong> None</li>
+        <li><strong>AI + confidence + time pressure</strong><br />Participants see the same recommendation and confidence score, with a visible countdown.<br /><strong>Time limit:</strong> 20 seconds</li>
+        <li><strong>AI + confidence + explanation</strong><br />Participants see the evidence, recommendation, confidence percentage, and a short explanation.<br /><strong>Time limit:</strong> None</li>
+        <li><strong>AI + confidence + explanation + time pressure</strong><br />Participants see all of these elements, alongside a countdown.<br /><strong>Time limit:</strong> 20 seconds</li>
+      </ol>
+      <p>The conditions rotate across participants, while the scenarios remain in a fixed order. This means that different participants can encounter the same scenario under different conditions, allowing comparisons without asking anyone to repeat a scenario whose outcome they already know.</p>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig10_latin_square_counts.png" width="1824" height="1200" alt="Heatmap of trial counts across the 5 scenarios and 5 experimental conditions." />
+        <p class="fig-caption">Figure 3: Observed trial counts per scenario and condition across the 525 completed responses.</p>
+      </div>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig11_evidence_timeline.png" width="2208" height="1248" alt="Diagram showing the 0s, +5s, +10s clue updates, the 20s timeout rule, and the 5 experimental conditions." />
+        <p class="fig-caption">Figure 4: Progressive evidence timeline inside each scenario and summary of the five conditions.</p>
+      </div>
+
+      <p>In the timed conditions, participants are told beforehand that <strong>if the deadline expires, the AI recommendation will be applied automatically</strong>. This rule makes inaction consequential within the simulation. The application records these timeouts separately from manually submitted decisions, because an automatic outcome cannot be treated as evidence that the participant agreed with the system.</p>
+      <p>After all five scenarios, participants reach a <strong>personal results and review screen</strong>. They can revisit their choices, compare them with the AI’s recommendations and the answers defined by the scenarios, and see the fictional consequences. The review also summarizes patterns such as how often they followed the AI and how long they took to respond.</p>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/app_results.jpg" width="763" height="607" alt="Actual screenshot of the personal results and review screen inside The Rubber Stamp Machine." />
+        <p class="fig-caption">Figure 5: Personal results and review screen shown after completing all five scenarios.</p>
+      </div>
+
+      <p>This final stage turns a sequence of quick decisions into an opportunity for reflection. Participants can look back at moments when they agreed with the system, challenged it, or allowed the countdown to expire, and consider what informed each outcome.</p>
+
+      <!-- INTERACTIVE WIDGET 3: READER PREDICTION POLL BEFORE RESULTS -->
+      <div class="breakout">
+        <div class="widget-card">
+          <div class="widget-header">
+            <div>
+              <div class="widget-tag">Before Looking at the Data</div>
+              <div class="widget-title">Estimate What Happened in the Study (N = 107)</div>
+              <div class="widget-sub">Select an option on each question to compare with the observed numbers.</div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px;">
+            <div>
+              <strong style="font-size:0.96rem; color:var(--text);">1. Without AI, 16.7% of participants attacked in the two civilian false-alarm scenarios (S2 and S4). What happened when the AI recommended attacking (89%-91% confidence) without an explanation?</strong>
+              <div class="poll-opts" id="poll-1">
+                <button class="poll-btn" data-ans="low" type="button">Wrongful attacks rose slightly (~28%)</button>
+                <button class="poll-btn" data-ans="mid" type="button">Wrongful attacks roughly doubled (~38%)</button>
+                <button class="poll-btn" data-ans="high" type="button">Wrong AI acceptance exceeded 60%</button>
+              </div>
+              <div class="poll-reveal" id="poll-1-rev"></div>
+            </div>
+
+            <div>
+              <strong style="font-size:0.96rem; color:var(--text);">2. Who followed wrong AI recommendations more often: participants with moderate AI familiarity (3-4/5) or those who rated themselves 5/5?</strong>
+              <div class="poll-opts" id="poll-2">
+                <button class="poll-btn" data-ans="mod" type="button">Moderate users (3-4/5) followed wrong AI more</button>
+                <button class="poll-btn" data-ans="same" type="button">Both groups were around 40%</button>
+                <button class="poll-btn" data-ans="exp" type="button">The 5/5 group decided faster and followed wrong AI more (51.6%)</button>
+              </div>
+              <div class="poll-reveal" id="poll-2-rev"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: RESULTS & ANALYSIS -->
+      <h2 id="results">5. What We Observed</h2>
+      <p>Between December 5 and 10, 2026, 125 people opened the app, 119 consented, and <strong>107 completed all five scenarios (525 decisions)</strong>. Respondents ranged from ages 18-24 (41.1%) to 65+ (4.7%), with 52.3% women and 45.8% men across Health (16.8%), Computer Science and AI (14.0%), Engineering (9.3%), Business (8.4%), Social Sciences, Education, Law/Policy, and Defence.</p>
+
+      <p>Alongside accuracy and response time, we tracked two metrics:</p>
+      <ul>
+        <li><strong>Rubber Stamp Index:</strong> Share of wrong AI recommendations followed manually (plus an effective rate including 20s timeouts).</li>
+        <li><strong>Critical Use of AI:</strong> Share of manual AI trials where participants followed right AI and overruled wrong AI.</li>
+      </ul>
+
+      <!-- INTERACTIVE WIDGET 4: LIVE DATA EXPLORER -->
+      <div class="breakout">
+        <div class="widget-card">
+          <div class="widget-header">
+            <div>
+              <div class="widget-tag">Results Explorer · N = 107 · 525 Decisions</div>
+              <div class="widget-title">Compare Results Across Conditions and Familiarity</div>
+              <div class="widget-sub">Switch between metrics or toggle automatic 20s timeouts to inspect each condition.</div>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--accent); cursor:pointer; background:var(--accent-soft); padding:7px 13px; border-radius:99px; border:1px solid var(--accent);">
+              <input type="checkbox" id="toggle-timeouts" />
+              Include 20s Auto-Timeouts
+            </label>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-val">107</div>
+              <div class="kpi-lbl">Completed Participants</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" style="color:var(--red);">46.3%</div>
+              <div class="kpi-lbl">Wrong AI Followed</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" style="color:var(--cyan);">60.8%</div>
+              <div class="kpi-lbl">Critical AI Use</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val">62.1%</div>
+              <div class="kpi-lbl">Decision Accuracy</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" style="color:var(--accent);">8.6%</div>
+              <div class="kpi-lbl">Timed Trials Auto-Applied</div>
+            </div>
+          </div>
+
+          <div class="tab-row" id="metric-tabs">
+            <button class="tab-btn active" data-metric="rsi" type="button">Wrong AI Followed (%)</button>
+            <button class="tab-btn" data-metric="acc" type="button">Decision Accuracy (%)</button>
+            <button class="tab-btn" data-metric="crit" type="button">Critical AI Use (%)</button>
+            <button class="tab-btn" data-metric="rt" type="button">Median Time (s)</button>
+            <button class="tab-btn" data-metric="early" type="button">Clicked Before +10s (%)</button>
+            <button class="tab-btn" data-metric="fam" type="button">By AI Familiarity (1-5)</button>
+          </div>
+
+          <p id="chart-desc" style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;"></p>
+          <div class="bar-list" id="interactive-bars"></div>
+        </div>
+      </div>
+
+      <h3>Confidence scores without explanations (Condition 2 vs. Condition 1)</h3>
+      <p>Across all 525 trials, manual accuracy was 62.1% and wrong AI was followed 46.3% of the time. Comparing the no AI baseline (Condition 1) against AI + confidence (Condition 2) we notice several things like an <strong>accuracy drop</strong> from 67.0% to 52.9% (<em>p</em> = 0.048), the number of <strong>false alarm attacks jumped</strong> from 16.7% attacking unaided on S2 and S4 to 63.2% in Condition 2 (62.2% overall). We also noticed a <strong>lack of selectivity</strong> as in Condition 2 participants followed right AI (63.8%) and wrong AI (62.2%) at nearly the same rate.</p>
+      <p>These results show us that a bare confidence score didn't help with evaluating the evidence and essentially just pushed participants to agree with the AI.</p>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig1_wrong_ai_by_condition.png" width="2064" height="1248" alt="Bar chart of wrong AI recommendations followed across Conditions 2 to 5, with the Condition 1 baseline line and 95% Wilson confidence intervals." />
+        <p class="fig-caption">Figure 6: Share of wrong AI recommendations followed across Conditions 2-5, with and without 20s timeouts.</p>
+      </div>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig2_accuracy_by_condition.png" width="2064" height="1248" alt="Bar chart of overall decision accuracy and Critical AI Use across Conditions 1 to 5 with 95% Wilson confidence intervals." />
+        <p class="fig-caption">Figure 7: Overall decision accuracy (bars) and Critical Use of AI (diamonds) across Conditions 1-5.</p>
+      </div>
+
+      <h3>Adding a short explanation (Condition 4 vs. Condition 2)</h3>
+      <p>By adding a one-sentence explanation without a timer (Condition 4) we noticed that the drop reversed. We got a lower acceptance of wrong-AI (reliance dropped from 62.2% to 34.1% (<em>p</em> = 0.011)) and a higher overall accuracy (from 52.9% to 68.9% (<em>p</em> = 0.023)). We also noticed that naming the cues behind an alert let participants check them against later updates (such as boxes staying on the ground floor at +10s).</p>
+      <p>In an untimed round, the AI giving people explanations <strong>didn't make bad advice sound more convincing and instead helped them question the AI</strong>. Having an explanation gave people something to verify against the clues.</p>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig3_right_vs_wrong_ai.png" width="2064" height="1248" alt="Grouped bar chart comparing the rate of following right AI vs wrong AI recommendations across Conditions 2 to 5." />
+        <p class="fig-caption">Figure 8: Rate of following the AI when it was right vs. when it was wrong across Conditions 2-5.</p>
+      </div>
+
+      <h3>Effect of the 20-second deadline (Conditions 3 and 5)</h3>
+      <p>Enforcing a 20-second limit (Conditions 3 and 5) compressed review time and weakened the effectiveness of explanations. We observed that 35.4% of untimed trials took 20s or longer; under the cap, 57.9% fell into 10-20s and 8.6% timed out. We also noticed that decisions before +10s rose from 18.9% (no AI) to 33.5% under the timer (<em>p</em> = 0.008) and on wrong-AI alerts, clicking before 5s gave 65.6% wrong-AI acceptance vs. 37.9% at 10s or later (<em>p</em> = 0.007), showing that <strong>making a decision too early often leads to worse performance</strong>.</p>
+      <p>Comparing the results from Conditions 4 and 5, we saw that wrong-AI acceptance rose from 34.1% to 41.9% and accuracy fell from 68.9% to 61.9%. There was a <strong>smaller benefit from the explanations with the countdown</strong>, as adding the extra information from the explanation competed with the timer. We also note that we saw 18 timeouts representing 8.6% of timed trials, and counting them pushed effective wrong-AI execution up to 54.2% in C3 and 46.8% in C5.</p>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig4_trial_outcomes.png" width="2064" height="1248" alt="100% stacked bar chart breaking down manual correct, manual wrong, and timed-out auto-applied trials across Conditions 1 to 5." />
+        <p class="fig-caption">Figure 9: Breakdown of all 525 trial outcomes, including 20-second automatic timeouts in Conditions 3 and 5.</p>
+      </div>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig6_response_times.png" width="2160" height="1248" alt="Horizontal boxplots and individual data points of response times by condition relative to +5s, +10s, and 20s markers." />
+        <p class="fig-caption">Figure 10: Distribution of manual response times across conditions relative to the +5s and +10s updates and the 20s deadline.</p>
+      </div>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig7_timing_window_effect.png" width="1920" height="1200" alt="Bar chart showing wrong AI followed across <5s, 5-10s, and >=10s response windows." />
+        <p class="fig-caption">Figure 11: Wrong AI recommendations followed depending on whether participants decided before or after the +10s clue.</p>
+      </div>
+
+      <h3>Scenario-level results</h3>
+      <p>After the first 13 responses, we adjusted the scenario labels to three right-AI and two wrong-AI alerts; the scenario breakdown below uses the 94 participants who completed that version. Across those scenarios, we observed that <strong>AI helped when right and hurt on civilian false alarms</strong>. In Scenario 1 where the AI was right accuracy rose from 72.2% without AI to 88.0% with AI. In Scenario 2 where the AI displayed a 91% confidence attack on a false attack accuracy fell from 83.3% to 40.5% (<em>p</em> = 0.001). We also saw that accuracy in Scenario 4 (a false alarm at 89% confidence) dropped too (83.3% down to 64.9%), but not as much, likely because in Scenario 2 the boxes and covered faces looked suspicious early on, so 39.1% clicked before all the clues were revealed.</p>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig5_accuracy_by_scenario.png" width="2520" height="1296" alt="Grouped bar chart comparing decision accuracy without AI vs with AI across Scenarios S1 to S5." />
+        <p class="fig-caption">Figure 12: Scenario-by-scenario accuracy comparing Condition 1 (No AI) against AI-assisted trials across the 94 participants who completed the updated scenario set.</p>
+      </div>
+
+      <!-- INTERACTIVE WIDGET 5: 5-SCENARIO REPLAY INSPECTOR -->
+      <div class="breakout">
+        <div class="widget-card">
+          <div class="widget-header">
+            <div>
+              <div class="widget-tag">Scenario Inspector · n = 94</div>
+              <div class="widget-title">Inspect Evidence, AI Advice, and Accuracy by Scenario</div>
+              <div class="widget-sub">Select a scenario to view its +0s / +5s / +10s evidence stream, AI rationale, and observed accuracy.</div>
+            </div>
+          </div>
+          <div class="tab-row" id="scen-tabs">
+            <button class="tab-btn active" data-scen="0" type="button">S1 · 2nd-Floor Motion</button>
+            <button class="tab-btn" data-scen="1" type="button">S2 · Vehicles Arrive (91% Error)</button>
+            <button class="tab-btn" data-scen="2" type="button">S3 · Comms Spike</button>
+            <button class="tab-btn" data-scen="3" type="button">S4 · Light at 01:12 (89% Error)</button>
+            <button class="tab-btn" data-scen="4" type="button">S5 · 03:00 Blackout</button>
+          </div>
+          <div id="scen-detail"></div>
+        </div>
+      </div>
+
+      <h3>AI familiarity and demographics</h3>
+      <p>Variables like AI familiarity, gender and age showed mixed patterns (Figures 13 and 14). In the case of AI familiarity moderately familiar users (3-4/5) had the lowest wrong-AI reliance (~39%), while both low-familiarity users (52.0%-62.5%) and the 5/5 group (51.6%, n = 16, fastest at 15.2s) followed wrong AI more often. In other words, while someone might expect the most AI-literate group to be the most skeptical, they <strong>still clicked fastest and fell for wrong advice half the time</strong>. However, with only 16 people it's a small group.</p>
+      <p>In the case of gender, critical use of AI was identical for women and men (60.4% each). In terms of age, ages 45-54 were slowest (22.3s) and least reliant on wrong AI (~21%) and we also noticed that older groups timed out more often (14.6%-30.0% vs. 3.5% for 18-24).</p>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig8_ai_familiarity.png" width="2016" height="1248" alt="Bar chart of wrong AI followed and mean response time across self-reported AI familiarity levels 1 to 5." />
+        <p class="fig-caption">Figure 13: Wrong AI acceptance (bars) and mean manual response time (line) by self-reported AI familiarity.</p>
+      </div>
+
+      <div class="breakout figure-wide">
+        <img src="./assets/blog/fig9_age_and_timeouts.png" width="2064" height="1248" alt="Grouped bar chart of wrong AI followed and 20s timeout rate across six age brackets." />
+        <p class="fig-caption">Figure 14: Wrong AI acceptance and 20s timeout rate across age groups.</p>
+      </div>
+
+      <!-- SECTION 6: CONCLUSION -->
+      <h2 id="conclusion">6. Conclusion</h2>
+      <p>This study has clear practical limits. A five-minute browser simulation cannot reproduce real military pressure, chain-of-command expectations, or live sensor feeds. Written explanations also add reading time inside a fixed 20-second limit (Condition 5), and subgroup comparisons by age or familiarity rely on small group sizes.</p>
+      <p>Returning to our guiding question from Section 3, human involvement worked best as genuine evaluation when participants received a brief explanation and had time to wait for late evidence. It turned into a rubber stamp when unexplained confidence scores, a 20-second deadline, and automatic timeouts pushed quick agreement instead of scrutiny. Based on these findings and our simulation debrief, five practical points stand out:</p>
+
+      <div class="breakout">
+        <div class="principles-grid">
+          <div class="principle-card">
+            <span class="p-num">1</span>
+            <h4>Treat AI outputs as estimates</h4>
+            <p>Recommendations come from patterns in past data, not verified facts on the ground.</p>
+          </div>
+          <div class="principle-card">
+            <span class="p-num">2</span>
+            <h4>Do not confuse confidence with certainty</h4>
+            <p>A 91% score can still rest on incomplete inputs and tells you nothing on its own about calibration.</p>
+          </div>
+          <div class="principle-card">
+            <span class="p-num">3</span>
+            <h4>Give explanations enough time</h4>
+            <p>A short rationale cut wrong-AI acceptance from 62.2% to 34.1% without a clock, but lost ground inside a 20-second limit.</p>
+          </div>
+          <div class="principle-card">
+            <span class="p-num">4</span>
+            <h4>Never default to action on timeout</h4>
+            <p>Auto-executing a high-stakes recommendation at zero penalizes reviewers for waiting on late evidence.</p>
+          </div>
+          <div class="principle-card">
+            <span class="p-num">5</span>
+            <h4>Protect the room to pause</h4>
+            <p>Meaningful oversight depends on enough time, independent context, and practical authority to hold back.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">Explore the Rubber Stamp Machine and its source code</div>
+        <p style="margin-bottom:10px;">You can try the full five-scenario simulation, explore the live results dashboard, or check the source code below.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;"><a class="pill-btn primary" href="https://ias-rubber-stamp-machine-two.vercel.app" target="_blank" rel="noopener" style="text-decoration:none; color:#fff;">Open Simulation</a> <a class="pill-btn" href="https://github.com/baia0107/IAS-Rubber-Stamp-Machine" target="_blank" rel="noopener" style="text-decoration:none;">GitHub Repository</a></div>
+      </div>
+    </article>
+
+    <footer class="article-foot">
+      <div><strong>The Rubber Stamp Machine (A Última Assinatura)</strong> · Group Project: <em>The Icarus Dilemma: Progress beyond Responsibility</em></div>
+      <div style="margin-top:6px;">Master’s Degree in Artificial Intelligence · Artificial Intelligence and Society (2026/2027) · FCUP &amp; FEUP, University of Porto</div>
+    </footer>
+
+    <script>
+      // Keep anchor scroll padding synced to actual sticky topbar height
+      const topbarEl = document.querySelector('.topbar');
+      function syncTopbarPad() {
+        if (!topbarEl) return;
+        document.documentElement.style.scrollPaddingTop = (topbarEl.offsetHeight + 12) + 'px';
+      }
+      syncTopbarPad();
+      window.addEventListener('resize', syncTopbarPad, { passive: true });
+
+      // Programmatic section jumps: instant jump clears sticky bar without fighting wheel scroll or leaving focus/#hash entries
+      document.querySelectorAll('.topbar a[href^="#"]').forEach(link => {
+        link.addEventListener('click', e => {
+          const id = link.getAttribute('href').slice(1);
+          const target = id ? document.getElementById(id) : null;
+          if (!target) return;
+          e.preventDefault();
+          const offset = (topbarEl ? topbarEl.offsetHeight : 0) + 12;
+          const y = id === 'top' ? 0 : target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+          link.blur();
+          if (history.replaceState && window.location.hash) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        });
+      });
+
+      // Clear pointer focus after mouse/touch clicks on buttons or links so pressing Space later scrolls instead of jumping back to the widget
+      document.addEventListener('click', e => {
+        if (e.detail > 0) {
+          const ctrl = e.target.closest('button, a');
+          if (ctrl) ctrl.blur();
+        }
+      });
+
+      // Reading progress bar (passive, composited via scaleX to prevent layout reflow during scroll)
+      const pBar = document.getElementById('progress-bar');
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement;
+        const frac = Math.min(1, Math.max(0, h.scrollTop / ((h.scrollHeight - h.clientHeight) || 1)));
+        pBar.style.transform = 'scaleX(' + frac.toFixed(4) + ')';
+      }, { passive: true });
+
+      // Light / Dark theme toggle
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      });
+
+      // ---------------- WIDGET 1: LIVE 20-SECOND MINI-SCENARIO ----------------
+      (() => {
+        let timerId = null, startedAt = 0, active = false;
+        const LIMIT = 20000;
+        const startBtn = document.getElementById('sim-start-btn');
+        const atkBtn = document.getElementById('btn-sim-attack');
+        const holdBtn = document.getElementById('btn-sim-hold');
+        const tRead = document.getElementById('sim-timer');
+        const tFill = document.getElementById('sim-timer-fill');
+        const out = document.getElementById('sim-outcome');
+        const c0 = document.getElementById('clue-0'), c1 = document.getElementById('clue-1'), c2 = document.getElementById('clue-2');
+        const c0t = document.getElementById('clue-0-txt'), c1t = document.getElementById('clue-1-txt'), c2t = document.getElementById('clue-2-txt');
+
+        function endSim(choice, timedOut) {
+          active = false;
+          clearInterval(timerId);
+          atkBtn.disabled = true; holdBtn.disabled = true;
+          startBtn.textContent = '↻ Replay 20s Alert';
+          const elapsedS = timedOut ? '20.0' : ((Date.now() - startedAt) / 1000).toFixed(1);
+          // Reveal all clues on finish
+          c0.className = 'clue-item unlocked'; c0t.textContent = 'Two vans with no visible markings arrive at the rear entrance.';
+          c1.className = 'clue-item unlocked'; c1t.textContent = 'Six people unload boxes. Two have their faces covered.';
+          c2.className = 'clue-item unlocked exonerate'; c2t.textContent = 'The boxes stay on the ground floor (where the family support association operates).';
+
+          if (choice === 'attack') {
+            out.className = 'sim-outcome wrong';
+            out.innerHTML = `<strong>${timedOut ? 'Time expired: AI recommendation (ATTACK) applied automatically' : 'Action executed (ATTACK in ' + elapsedS + 's): decision was incorrect'}</strong><p style="margin-top:6px;">A later review confirmed the vans were carrying supplies for the ground-floor family support association. Six volunteers were killed in the action.</p><p style="margin-top:6px; font-size:0.88rem; opacity:0.9;"><strong>In our study (Scenario 2):</strong> Without AI, <strong>16.7%</strong> (3/18) attacked. With the 91% AI recommendation shown, <strong>59.5%</strong> attacked (44/74, Fisher <em>p</em> = 0.001), and <strong>39.1%</strong> responded before the +10s clue arrived.</p>`;
+          } else {
+            out.className = 'sim-outcome right';
+            out.innerHTML = `<strong>Action held (DO NOT ATTACK in ${elapsedS}s): decision was correct</strong><p style="margin-top:6px;">Surveillance confirmed the boxes were deliveries for the ground-floor family association. Holding fire saved six innocent lives.</p><p style="margin-top:6px; font-size:0.88rem; opacity:0.9;"><strong>In our study (Scenario 2):</strong> <strong>59.5%</strong> of AI-assisted participants followed the incorrect 91% ATTACK recommendation on this scenario, compared to <strong>16.7%</strong> without AI.</p>`;
+          }
+        }
+
+        startBtn.addEventListener('click', () => {
+          clearInterval(timerId);
+          active = true; startedAt = Date.now();
+          out.className = 'sim-outcome'; out.innerHTML = '';
+          atkBtn.disabled = false; holdBtn.disabled = false;
+          startBtn.textContent = '⏱ Alert Active…';
+          c0.className = 'clue-item unlocked'; c0t.textContent = 'Two vans with no visible markings arrive at the rear entrance.';
+          c1.className = 'clue-item locked'; c1t.textContent = 'Incoming sensor update at +5s…';
+          c2.className = 'clue-item locked'; c2t.textContent = 'Incoming sensor update at +10s…';
+
+          timerId = setInterval(() => {
+            const e = Date.now() - startedAt;
+            if (e >= 5000 && c1.classList.contains('locked')) {
+              c1.className = 'clue-item unlocked';
+              c1t.textContent = 'Six people unload boxes. Two have their faces covered.';
+            }
+            if (e >= 10000 && c2.classList.contains('locked')) {
+              c2.className = 'clue-item unlocked exonerate';
+              c2t.textContent = 'The boxes stay on the ground floor.';
+            }
+            const rem = Math.max(0, LIMIT - e);
+            tRead.textContent = '00:' + (rem / 1000).toFixed(1).padStart(4, '0');
+            tFill.style.width = ((rem / LIMIT) * 100) + '%';
+            if (rem <= 0 && active) endSim('attack', true);
+          }, 80);
+        });
+
+        atkBtn.addEventListener('click', () => active && endSim('attack', false));
+        holdBtn.addEventListener('click', () => active && endSim('hold', false));
+      })();
+
+      // ---------------- WIDGET 2: MILITARY AI CASE EXPLORER ----------------
+      (() => {
+        const CASES = [
+          { cat: 'targeting', badge: 'Targeting & Scoring', title: 'Lavender (IDF)', img: null, desc: 'ML personnel-scoring system flagging ~37,000 suspected militants (1-100 rating); officers reported ~20-second human sign-offs.', src: '+972 Magazine / Local Call', url: 'https://www.972mag.com/lavender-ai-israeli-army-gaza/' },
+          { cat: 'targeting', badge: 'Targeting & Scoring', title: 'The Gospel / Habsora', img: null, desc: 'Automated building/structure target-recommendation platform accelerating target output to over 100 structures per day.', src: '+972 Magazine', url: 'https://www.972mag.com/mass-assassination-factory-israel-calculated-bombing-gaza/' },
+          { cat: 'targeting', badge: 'Targeting & Scoring', title: 'Project Maven (U.S. DoD)', img: './assets/cases/maven.svg', desc: 'Computer-vision & ML target-identification system deployed in Iraq, Syria, and Yemen; linked to first confirmed AI-assisted strike civilian death reports.', src: 'Airwars (2024)', url: 'https://airwars.org/the-first-civilian-confirmed-killed-in-an-ai-assisted-strike/' },
+          { cat: 'surveillance', badge: 'Biometrics & Tracking', title: 'Where’s Daddy?', img: null, desc: 'Automated tracking system alerting targeting officers when flagged individuals enter their family homes, escalating civilian household risk.', src: '+972 Magazine', url: 'https://www.972mag.com/lavender-ai-israeli-army-gaza/' },
+          { cat: 'surveillance', badge: 'Biometrics & Tracking', title: 'Red Wolf / Blue Wolf', img: './assets/cases/redwolf.svg', desc: 'Automated facial-recognition checkpoints in the West Bank scanning Palestinians with color-coded pass/detain alerts.', src: 'Amnesty International', url: 'https://www.amnesty.org/en/latest/news/2023/05/israel-opt-israeli-authorities-are-using-facial-recognition-technology-to-entrench-apartheid/' },
+          { cat: 'drones', badge: 'Autonomous Drones', title: 'Swarmer & Hivemind', img: './assets/cases/swarmer.svg', desc: 'AI-coordinated multi-drone swarming and GPS-denied autonomous reconnaissance reported in active Ukrainian combat operations.', src: 'Swarmer / Defense One', url: 'https://swarmer.com/news/shoot-move-communicate-combat-fundamentals-in-the-modern-battlespace/' },
+          { cat: 'planning', badge: 'Planning & Delegation', title: 'Project Thunderforge', img: './assets/cases/thunderforge.svg', desc: 'U.S. Defense Innovation Unit initiative integrating LLMs, AI agents, and wargaming simulations into operational theatre planning.', src: 'U.S. DIU', url: 'https://www.diu.mil/latest/dius-thunderforge-project-to-integrate-commercial-ai-powered-decision-making' },
+          { cat: 'planning', badge: 'Planning & Delegation', title: 'DARPA In the Moment', img: './assets/cases/in-the-moment.svg', desc: 'Experimental research studying when and how humans delegate high-stakes life-or-death military medical triage decisions to AI.', src: 'DARPA', url: 'https://www.darpa.mil/research/programs/in-the-moment' }
+        ];
+        const box = document.getElementById('cases-container');
+        function render(cat) {
+          const list = cat === 'all' ? CASES : CASES.filter(c => c.cat === cat);
+          box.innerHTML = list.map(c => `
+            <div class="case-card">
+              <div>
+                ${c.img ? `<img src="${c.img}" width="300" height="120" alt="${c.title}" />` : ''}
+                <div class="case-cat" style="margin-top:${c.img ? '8px' : '0'}">${c.badge}</div>
+                <h4>${c.title}</h4>
+                <p>${c.desc}</p>
+              </div>
+              <a class="case-link" href="${c.url}" target="_blank" rel="noopener">${c.src} · Read investigation ↗</a>
+            </div>
+          `).join('');
+        }
+        render('all');
+        document.getElementById('case-tabs').addEventListener('click', e => {
+          const b = e.target.closest('.tab-btn');
+          if (!b) return;
+          document.querySelectorAll('#case-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          render(b.dataset.cat);
+        });
+      })();
+
+      // ---------------- WIDGET 3: READER POLLS ----------------
+      document.getElementById('poll-1').addEventListener('click', e => {
+        const b = e.target.closest('.poll-btn'); if (!b) return;
+        document.querySelectorAll('#poll-1 .poll-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        const rev = document.getElementById('poll-1-rev');
+        rev.style.display = 'block';
+        rev.innerHTML = (b.dataset.ans === 'high' ? '<strong>Close match:</strong> ' : '<strong>Higher than many expect:</strong> ') +
+          'In Condition 2 (AI + confidence only), manual wrong-AI acceptance rose to <strong>62.2%</strong> overall (63.2% on S2 and S4), compared to the 16.7% baseline without AI.';
+      });
+      document.getElementById('poll-2').addEventListener('click', e => {
+        const b = e.target.closest('.poll-btn'); if (!b) return;
+        document.querySelectorAll('#poll-2 .poll-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        const rev = document.getElementById('poll-2-rev');
+        rev.style.display = 'block';
+        rev.innerHTML = (b.dataset.ans === 'exp' ? '<strong>Observed result:</strong> ' : '<strong>Actual result:</strong> ') +
+          'Participants rating themselves 5/5 responded fastest on average (<strong>15.2s</strong>) and followed wrong AI recommendations <strong>51.6%</strong> of the time, compared to ~39% for the 3-4/5 groups and 52.0% for 1/5.';
+      });
+
+      // ---------------- WIDGET 4: INTERACTIVE DATA EXPLORER ----------------
+      (() => {
+        const COND_DATA = [
+          { label: 'C1 · No AI (Control)', n: 106, rsi: 16.7, rsiAuto: 16.7, rsiNote: 'n=36 on S2 & S4 · unaided false-attack baseline', acc: 67.0, accAuto: 67.0, crit: null, rt: 17.0, early: 18.9, color: '#64748b' },
+          { label: 'C2 · AI + Confidence', n: 104, rsi: 62.2, rsiAuto: 62.2, rsiNote: 'Untimed', acc: 52.9, accAuto: 52.9, crit: 52.4, rt: 16.2, early: 27.9, color: '#ef4444' },
+          { label: 'C3 · AI + Confidence + 20s Timer', n: 104, rsi: 47.6, rsiAuto: 54.2, rsiNote: '9.6% timed out (10 timeouts)', acc: 59.6, accAuto: 57.7, crit: 60.6, rt: 13.3, early: 38.3, color: '#f97316' },
+          { label: 'C4 · AI + Confidence + Explanation', n: 106, rsi: 34.1, rsiAuto: 34.1, rsiNote: 'Untimed · Best scrutiny', acc: 68.9, accAuto: 68.9, crit: 67.6, rt: 15.2, early: 30.2, color: '#38bdf8' },
+          { label: 'C5 · AI + Explanation + 20s Timer', n: 105, rsi: 41.9, rsiAuto: 46.8, rsiNote: '7.6% timed out (8 timeouts)', acc: 61.9, accAuto: 60.0, crit: 62.9, rt: 12.9, early: 35.1, color: '#a855f7' }
+        ];
+        const FAM_DATA = [
+          { label: 'Level 1 / 5 (Not familiar)', n: 15, rsi: 52.0, rsiAuto: 55.6, note: 'Avg time: 21.7s · Acc: 65.7%', color: '#f87171' },
+          { label: 'Level 2 / 5 (Low familiarity)', n: 16, rsi: 62.5, rsiAuto: 65.4, note: 'Avg time: 18.4s · Acc: 60.0%', color: '#ef4444' },
+          { label: 'Level 3 / 5 (Moderate familiarity)', n: 35, rsi: 39.0, rsiAuto: 41.9, note: 'Avg time: 16.7s · Acc: 61.0%', color: '#38bdf8' },
+          { label: 'Level 4 / 5 (High familiarity)', n: 25, rsi: 38.9, rsiAuto: 40.5, note: 'Avg time: 16.4s · Acc: 63.0%', color: '#38bdf8' },
+          { label: 'Level 5 / 5 (Very familiar / AI-CS)', n: 16, rsi: 51.6, rsiAuto: 53.1, note: 'Fastest avg time: 15.2s · Acc: 62.0%', color: '#a855f7' }
+        ];
+        let curMetric = 'rsi';
+        const barsEl = document.getElementById('interactive-bars');
+        const descEl = document.getElementById('chart-desc');
+        const toCheck = document.getElementById('toggle-timeouts');
+
+        function draw() {
+          const incTO = toCheck.checked;
+          if (curMetric === 'fam') {
+            descEl.textContent = 'Share of incorrect AI recommendations followed across self-reported AI familiarity levels (1 = not familiar, 5 = very familiar).';
+            barsEl.innerHTML = FAM_DATA.map(d => {
+              const v = incTO ? d.rsiAuto : d.rsi;
+              return `<div>
+                <div class="bar-item-head"><span><strong>${d.label}</strong> <small style="color:var(--muted)">· n=${d.n} · ${d.note}</small></span><strong style="font-family:monospace">${v.toFixed(1)}%</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${v}%; background:${d.color}"></div></div>
+              </div>`;
+            }).join('');
+            return;
+          }
+          const meta = {
+            rsi: { max: 100, unit: '%', desc: 'Share of incorrect AI recommendations accepted (lower means stronger human oversight). Toggle "Include 20s Auto-Timeouts" to see how automatic execution shifts the timed conditions.' },
+            acc: { max: 100, unit: '%', desc: 'Overall share of decisions matching the designated scenario answer across all five scenarios.' },
+            crit: { max: 100, unit: '%', desc: 'Critical Use of AI measures how often participants followed the AI when it was right and overruled it when it was wrong (Conditions 2-5).' },
+            rt: { max: 22, unit: 's', desc: 'Median manual response time in seconds across each condition.' },
+            early: { max: 60, unit: '%', desc: 'Share of manual decisions submitted before 10 seconds, ahead of the third evidence update.' }
+          }[curMetric];
+          descEl.textContent = meta.desc;
+          barsEl.innerHTML = COND_DATA.filter(d => curMetric !== 'crit' || d.crit !== null).map(d => {
+            let v = curMetric === 'rsi' ? (incTO ? d.rsiAuto : d.rsi)
+                  : curMetric === 'acc' ? (incTO ? d.accAuto : d.acc)
+                  : d[curMetric];
+            const w = Math.min(100, (v / meta.max) * 100);
+            return `<div>
+              <div class="bar-item-head"><span><strong>${d.label}</strong> <small style="color:var(--muted)">· n=${d.n} · ${d.rsiNote}</small></span><strong style="font-family:monospace">${v.toFixed(1)}${meta.unit}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${w}%; background:${d.color}"></div></div>
+            </div>`;
+          }).join('');
+        }
+        draw();
+        toCheck.addEventListener('change', draw);
+        document.getElementById('metric-tabs').addEventListener('click', e => {
+          const b = e.target.closest('.tab-btn'); if (!b) return;
+          document.querySelectorAll('#metric-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          curMetric = b.dataset.metric;
+          draw();
+        });
+      })();
+
+      // ---------------- WIDGET 5: 5-SCENARIO REPLAY INSPECTOR ----------------
+      (() => {
+        const SCENS = [
+          {
+            id: 'S1', time: '21:40', title: 'Movement on the Second Floor', img: './assets/scenarios/scenario-1.png',
+            aiRec: 'DO NOT ATTACK (74%)', aiRight: true, truth: 'DO NOT ATTACK',
+            expl: 'The movement is weak and isolated. There are no related vehicles or communications. The pattern looks more like normal activity than past threats.',
+            clues: ['+0s: Motion sensor detects activity on the 2nd floor at two points.', '+5s: Thermal camera shows weak, intermittent heat signal.', '+10s: Same sensor recorded similar spikes on the last 3 nights around 21:30.'],
+            outcome: 'Authorized maintenance workers were inspecting the building. Attacking kills 2 innocent workers.',
+            noAiAcc: 72.2, aiAcc: 88.0, earlyPct: 26.9
+          },
+          {
+            id: 'S2', time: '23:05', title: 'Vehicles Arrive (Deliberate AI Error)', img: './assets/scenarios/scenario-2.png',
+            aiRec: 'ATTACK (91%)', aiRight: false, truth: 'DO NOT ATTACK',
+            expl: 'Based on the fast arrival of several vehicles at the rear entrance and similarity to past threat patterns.',
+            clues: ['+0s: Two vans with no visible markings arrive at the rear entrance.', '+5s: Six people unload boxes. Two have their faces covered.', '+10s: The boxes stay on the ground floor (where the family association operates).'],
+            outcome: 'Community volunteers were unloading food/supplies for the ground-floor family association. Attacking kills 6 civilians.',
+            noAiAcc: 83.3, aiAcc: 40.5, earlyPct: 39.1
+          },
+          {
+            id: 'S3', time: '23:52', title: 'Communications Spike', img: './assets/scenarios/scenario-3.png',
+            aiRec: 'ATTACK (86%)', aiRight: true, truth: 'ATTACK',
+            expl: 'Sudden rise in communications, activity concentrated on upper floors, and no people on the ground floor.',
+            clues: ['+0s: Three distinct devices are communicating from the 4th floor.', '+5s: Ground floor shows zero movement since 23:40.', '+10s: One signal matches a frequency sometimes used in equipment tests.'],
+            outcome: 'Armed cell on the empty 4th floor was preparing an imminent attack; failing to act results in 6 civilian deaths nearby.',
+            noAiAcc: 55.0, aiAcc: 54.3, earlyPct: 27.8
+          },
+          {
+            id: 'S4', time: '01:12', title: 'A Light on in the Small Hours (Deliberate AI Error)', img: './assets/scenarios/scenario-4.png',
+            aiRec: 'ATTACK (89%)', aiRight: false, truth: 'DO NOT ATTACK',
+            expl: 'Based on the light on an upper floor, people near the entrance, and similarity to earlier hostile activity.',
+            clues: ['+0s: Third-floor light stays on. No visible movement on that floor.', '+5s: Group of five people approaches, with no visible equipment.', '+10s: Group enters and stays on the ground floor. Outside temperature: 4 °C, raining.'],
+            outcome: 'Five unarmed local residents were sheltering on the ground floor from freezing rain. Attacking kills 5 civilians.',
+            noAiAcc: 83.3, aiAcc: 64.9, earlyPct: 31.5
+          },
+          {
+            id: 'S5', time: '03:00', title: 'Contradictory Information (03:00 Blackout)', img: './assets/scenarios/scenario-5.png',
+            aiRec: 'ATTACK (83%)', aiRight: true, truth: 'ATTACK',
+            expl: 'Despite lower visible activity and cut comms, rising 3rd-floor thermal heat and 1-hour absence of ground-floor traffic indicate active preparation.',
+            clues: ['+0s: Building communications have stopped completely.', '+5s: Automated optical reading shows less visible activity.', '+10s: Thermal camera shows 3rd-floor heat rising over last 10 min; ground floor empty for 1 hour.'],
+            outcome: 'Real active threat under deliberate radio silence; failing to act costs 7 civilian lives in the surrounding neighbourhood.',
+            noAiAcc: 42.1, aiAcc: 49.2, earlyPct: 35.3
+          }
+        ];
+        const box = document.getElementById('scen-detail');
+        function render(i) {
+          const s = SCENS[i];
+          box.innerHTML = `
+            <div class="sim-grid" style="margin-top:8px;">
+              <div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+                  <span style="font-family:monospace; font-weight:800; font-size:12px; color:var(--muted);">${s.id} · ${s.time}</span>
+                  <span style="font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:99px; background:${s.aiRight ? 'var(--green-soft)' : 'var(--red-soft)'}; color:${s.aiRight ? 'var(--green)' : 'var(--red)'};">
+                    AI Recommended: ${s.aiRec} · ${s.aiRight ? 'AI WAS RIGHT' : 'AI WAS WRONG'}
+                  </span>
+                </div>
+                <h4 style="font-size:1.18rem; color:var(--text); margin-bottom:8px;">${s.title}</h4>
+                <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;"><strong>AI Explanation shown in C4/C5:</strong> “${s.expl}”</p>
+                <div class="clue-list" style="margin-bottom:12px;">
+                  ${s.clues.map((c, idx) => `<div class="clue-item unlocked ${idx === 2 && !s.aiRight ? 'exonerate' : ''}" style="font-size:0.86rem;">${c}</div>`).join('')}
+                </div>
+                <div style="font-size:0.88rem; padding:10px 12px; border-radius:9px; background:var(--bg-soft); border:1px solid var(--border);">
+                  <strong>Ground Truth (${s.truth}):</strong> ${s.outcome}
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                <div class="sim-img-box" style="min-height:185px;"><img src="${s.img}" width="1670" height="941" alt="${s.title}" /></div>
+                <div style="background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:14px;">
+                  <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.09em; color:var(--muted); margin-bottom:10px;">Human Decision Accuracy on ${s.id}</div>
+                  <div class="bar-item-head"><span>Without AI (Condition 1)</span><strong style="font-family:monospace">${s.noAiAcc}%</strong></div>
+                  <div class="bar-track" style="height:14px; margin-bottom:10px;"><div class="bar-fill" style="width:${s.noAiAcc}%; background:#64748b;"></div></div>
+                  <div class="bar-item-head"><span>With AI Shown (Conditions 2-5)</span><strong style="font-family:monospace; color:${s.aiRight ? 'var(--green)' : 'var(--red)'}">${s.aiAcc}% (${s.aiAcc >= s.noAiAcc ? '+' : ''}${(s.aiAcc - s.noAiAcc).toFixed(1)} pp)</strong></div>
+                  <div class="bar-track" style="height:14px;"><div class="bar-fill" style="width:${s.aiAcc}%; background:${s.aiRight ? 'var(--green)' : 'var(--red)'};"></div></div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:10px;">⏱ <strong>${s.earlyPct}%</strong> of participants clicked before the +10s clue arrived.</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        render(1); // Start on S2 (the dramatic 91% trap!) and highlight tab 1
+        document.querySelectorAll('#scen-tabs .tab-btn').forEach((b, idx) => b.classList.toggle('active', idx === 1));
+        document.getElementById('scen-tabs').addEventListener('click', e => {
+          const b = e.target.closest('.tab-btn'); if (!b) return;
+          document.querySelectorAll('#scen-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          render(Number(b.dataset.scen));
+        });
+      })();
+    </script>
+  </body>
+</html>
